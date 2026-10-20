@@ -49,13 +49,7 @@ class FileViewer:
                 except UnicodeDecodeError:
                     outputs.append("Cannot preview binary file...")
                 else:
-                    command = ["pygmentize", "-O", f"style={self.theme}", "-f", "terminal256", str(path), "-g"]
-                    if self.language:
-                        command.extend(["-l", self.language])
-                    else:
-                        command.extend(["-O", f"path={str(path)}"])
-                    if not self.plain:
-                        command.extend(["-P", "linenos=1"])
+                    command = self.build_pygmentize_command(path)
                     proc = subprocess.run(command, capture_output=True, text=True, encoding="utf-8")
                     outputs.append(proc.stdout or proc.stderr)
             elif path.is_dir():
@@ -77,6 +71,17 @@ class FileViewer:
                     f"{render_to_string(Panel(header, style='bold cyan', box=box.HEAVY))}\n{output}"
                 )
         return "\n".join(outputs)
+
+    def build_pygmentize_command(self, path: str | Path) -> list[str]:
+        command = ["pygmentize", "-O", f"style={self.theme}", "-f", "terminal256", str(path), "-g"]
+        if self.language:
+            command.remove("-g")
+            command.extend(["-l", self.language])
+        else:
+            command.extend(["-O", f"path={str(path)}"])
+        if not self.plain:
+            command.extend(["-P", "linenos=1"])
+        return command
 
 
 # HACK: ❗This object pretends to be a preview but when transform is invoked it injects its previews cyclically
