@@ -79,7 +79,7 @@ class ShowAndStorePreviewOutput(ServerCall, LoggedComponent):
 
         super().__init__(store_preview_output, name, "change-preview")
         # HACK ❗
-        self.action_value = f'preview_output="$({command})"; echo $preview_output && {self.command}'
+        self.action_value = f'preview_output="$({command})"; printf "%s" $preview_output && {self.command}'
 
     @property
     @override
