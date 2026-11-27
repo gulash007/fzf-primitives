@@ -2,23 +2,9 @@
 
 Prioritized work for `fzf_primitives`, from a repository inventory on 2026-11-27 at commit `10c298e`. Phases are ordered; each assumes the previous one is done. See `GLOSSARY.md` for vocabulary and `docs/adr/` for recorded decisions.
 
-## STASH PHASE
+## PARKED WORK
 
-The immediate bounded phase: classify every pending change and decide land / branch / drop per item. Nothing is discarded or committed without per-item approval. Note that `stash@{0}` was made without `-u`, so none of the 45 untracked files are captured by it.
-
-- **Stash themes** (`stash@{0}`, 29 files, +330/−84):
-    - Preview "main preview" refactor: land the `printf "%s"` output fix; finish or drop the refactor, which strands `Previewer.resolve_main_preview()` in a state that can raise.
-    - Action/binding/header scaffolding (`NoOp`, `HeaderType`, `Binding.empty()`, header-help classes): mostly stubs; decide finish or drop.
-    - OnTrigger/manual test scenarios: the added interactive test has no assertions and would block pytest; fix or drop.
-    - Logging (`LoggingDisabled`): unwired; decide.
-    - Server/placeholder notes: TODO-only; keep as notes or drop.
-    - Config/debris (commented `testpaths`, dead blocks, debug prints, foreign absolute path): drop.
-- **Untracked groups** (45 files, 1,767 lines):
-    - Orphan feature drafts (`options/env_vars.py`, `options/value_adder.py`, `options/context.py`, `previewer/ChangePreviewWindow.py`, empty `plugins/`): decide finish, branch, or drop; none is imported.
-    - Personal scripts/prototypes at the repository root: move out of the repo or delete; several are already broken.
-    - Manual/scratch tests: fold useful scenarios into the suite as proper tests; delete the rest and the empty stubs.
-    - Docs/artifacts (`FZF_MANUAL.md` duplicate, loguru dumps, captured commands): delete.
-    - Stale legacy `core/` directory and 2023-era `__pycache__` contents: delete.
+The former `stash@{0}` and the untracked pile were triaged on 2026-11-27. Landed on main: the stored-preview `printf` fix and the `open_in` absolute-path fix. Everything else is preserved on the local branch `wip/pending-2026-11-27` (not pushed): the preview "main preview" refactor, scaffolding, manual test scenarios, orphan drafts, personal scripts, and experiments. Review or cherry-pick from there.
 
 ## NOW
 
@@ -37,7 +23,7 @@ The immediate bounded phase: classify every pending change and decide land / bra
 
 ## LATER
 
-10. **Performance dossiers**: the tags `❗StartupSpeedDrop` and `❗ServerCallSpeedDrop` mark known regressions. Benchmark startup and callback round-trip, then decide whether the transport should evolve (feeds ADR 0001).
+10. **Performance dossiers**: the tags `❗StartupSpeedDrop` and `❗ServerCallSpeedDrop` mark known regressions. Benchmark startup and callback round-trip, then decide whether the transport should evolve (feeds ADR 0001). The parked work also notes that fzf's `{*}` matched placeholder is too slow to track visible matches, and asks for custom placeholder support.
 11. **API and naming cleanup**: the public import surface leaks `core.FzfPrompt`, `ActionMenu` is a registry rather than a menu, and `Mod` coexists with an empty `plugins/` package. Align names with `GLOSSARY.md` when the cleanup lands.
 12. **Options generation**: `Options.py` is a ~708-line hand-written fluent API over fzf flags; the draft `value_adder.py` and `env_vars.py` suggest generating it the way `TriggerAdder` is generated.
 13. **Control-plane simplification**: revisit the dual channel only if performance evidence justifies it (see ADR 0002).
