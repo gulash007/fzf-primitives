@@ -155,32 +155,52 @@ _Avoid_: exit code, status
 ### Previews
 
 **preview**:
-One configurable preview definition: a content source plus window size, position, label, wrapping, and storage behavior.
+The identity and baseline of a preview: a name, content, layout, and settings; a trigger switches to it, and gating tests it.
+_Avoid_: preview state, preview window
+
+**preview state**:
+A complete set of content, layout, label, and storage settings that fzf can show; every state belongs to exactly one preview.
+_Avoid_: preview
+
+**variant**:
+A preview state derived from a preview's baseline by a patch.
+_Avoid_: mutation, preview
+
+**patch**:
+Partial preview settings produced by a state producer and applied to a preview state.
+_Avoid_: mutation, diff
+
+**state producer**:
+A callable that computes a patch from the current prompt state.
+_Avoid_: mutator
+
+**preview sequence**:
+An ordered set of preview states that a trigger advances through.
+_Avoid_: cycler, carousel
+
+**current preview**:
+The preview whose state is installed in fzf; the target of switching and mutation.
+_Avoid_: main preview
+
+**one-off preview**:
+A transient preview shown without replacing the current preview.
+_Avoid_: temporary preview
+
+**preview content**:
+The shell command or Python function that produces preview text.
+_Avoid_: output generator
+
+**preview layout**:
+The window position, size, border, wrapping, and related settings of a preview state.
 _Avoid_: preview window
+
+**preview window**:
+The pane in which fzf renders preview content.
+_Avoid_: preview
 
 **preview function**:
 A Python callable that produces preview text for the current prompt state.
 _Avoid_: preview script
-
-**previewer**:
-The registry that decides which preview is shown and resolves it into fzf preview options.
-_Avoid_: preview manager
-
-**preview mod**:
-The builder that attaches previews to a prompt and customizes them.
-_Avoid_: preview
-
-**preview mutation arguments**:
-The set of preview fields that may change while the prompt runs, computed by a preview mutator.
-_Avoid_: preview config
-
-**preview mutator**:
-A callable that computes preview mutation arguments from the prompt state.
-_Avoid_: mutator
-
-**cyclic preview**:
-A pseudo-preview that advances through a list of previews each time it is invoked.
-_Avoid_: carousel, rotation
 
 **file viewer**:
 A preset preview that renders files and directories with syntax highlighting or tree output.
