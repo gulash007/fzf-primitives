@@ -38,6 +38,40 @@ def test_initial_preview_with_python_content():
 
 
 @logging_setup.attach
+def test_one_call_initial_preview():
+    prompt = Prompt(obj=[])
+    prompt.mod.preview("Check success", content=record_preview_name("Check success"))
+    prompt.mod.automate(Config.default_accept_hotkey)
+    prompt.run()
+
+    assert prompt.obj == ["Check success"]
+
+
+@logging_setup.attach
+def test_one_call_triggered_preview():
+    prompt = Prompt(obj=[])
+    first = prompt.mod.preview.define("first", content=record_preview_name("first"))
+    prompt.mod.preview(first)
+    prompt.mod.on_hotkey("ctrl-x").preview("second", content=record_preview_name("second"))
+
+    prompt.mod.automate("ctrl-x")
+    prompt.mod.automate(Config.default_accept_hotkey)
+    prompt.run()
+
+    assert prompt.obj == ["first", "second"]
+
+
+@logging_setup.attach
+def test_preset_can_be_initial():
+    prompt = Prompt([1, 2, 3], obj="")
+    prompt.mod.preview.basic(initial=True)
+    prompt.mod.automate(Config.default_accept_hotkey)
+    prompt.run()
+
+    assert '"query":' in prompt.current_preview
+
+
+@logging_setup.attach
 def test_preview_with_preview_function_that_has_command_output():
     prompt = Prompt(obj="")
     command = "printf 'hello'"

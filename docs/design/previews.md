@@ -20,7 +20,20 @@ Status: implemented 2026-12-03 (slices 1-4). This design supersedes the parked p
 
 ## API
 
-Definitions are opaque handles; users import nothing:
+Definitions are opaque handles; users import nothing. The simple case stays one call:
+
+```python
+prompt.mod.preview(
+    "diff",
+    content=lambda pd: render_diff(pd.current),
+    window_position="up",
+    window_size="60%",
+)
+prompt.mod.on_hotkey("ctrl-x").preview("side", content=lambda pd: render_side(pd.current))
+prompt.mod.preview.basic(initial=True)  # presets accept initial=True
+```
+
+Reusable definitions use handles:
 
 ```python
 base = prompt.mod.preview.define(

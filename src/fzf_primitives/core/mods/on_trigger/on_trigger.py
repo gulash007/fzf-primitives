@@ -4,7 +4,7 @@ import functools
 import subprocess
 from abc import ABC
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Self, Literal
+from typing import TYPE_CHECKING, Any, Callable, Self, Literal, Unpack
 
 from ...FzfPrompt import (
     Action,
@@ -24,7 +24,7 @@ from ...FzfPrompt.constants import SHELL_COMMAND
 from ...FzfPrompt.options.actions import BaseAction, ShellCommandActionType
 from ...FzfPrompt.options.triggers import Trigger
 from ...monitoring import LoggedComponent
-from ...FzfPrompt.previewer.Preview import apply_patch
+from ...FzfPrompt.previewer.Preview import Preview, apply_patch
 from ...FzfPrompt.previewer.operations import MutateTransition, PreviewSequence, switch_handle_actions
 from .presets import (
     FILE_EDITORS,
@@ -41,7 +41,12 @@ from .presets import (
 )
 
 if TYPE_CHECKING:
-    from ...FzfPrompt.previewer.Preview import Preview, PreviewHandle, PreviewVariant, StateProducer
+    from ...FzfPrompt.previewer.Preview import (
+        PreviewDefinitionArgs,
+        PreviewHandle,
+        PreviewVariant,
+        StateProducer,
+    )
 
 
 class OnTriggerBase[T, S](ABC, LoggedComponent):
@@ -114,9 +119,18 @@ class OnTrigger[T, S](OnTriggerBase[T, S]):
 
     # previews
     def preview(
-        self, preview: Preview[T, S] | PreviewVariant[T, S], *, on_conflict: ConflictResolution | None = None
+        self,
+        preview: Preview[T, S] | PreviewVariant[T, S] | str,
+        *,
+        on_conflict: ConflictResolution | None = None,
+        **definition: Unpack[PreviewDefinitionArgs],
     ) -> Self:
-        """Switch to the preview's last state on this trigger"""
+        """Switch to the preview's last state; a name defines the preview first."""
+        if isinstance(preview, str):
+            preview = Preview(preview, **definition)
+        elif definition:
+            raise TypeError("Preview definition options can only be passed together with a preview name")
+
         binding = Binding(f"Switch preview to {preview.name}", Transform(lambda pd: switch_handle_actions(pd, preview)))
         return self._add_preview_binding(binding, on_conflict)
 

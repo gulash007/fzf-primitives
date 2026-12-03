@@ -40,6 +40,14 @@ class PreviewPatch(PreviewLayoutArgs, total=False):
     size_threshold: int
 
 
+class PreviewDefinitionArgs(PreviewLayoutArgs, total=False):
+    content: str | Callable[..., str]
+    window: str
+    label: str
+    store_output: bool
+    before_change_do: Callable[..., Any]
+
+
 @dataclass
 class PreviewState:
     content: str | Callable

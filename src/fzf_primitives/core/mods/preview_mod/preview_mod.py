@@ -7,6 +7,7 @@ from ...FzfPrompt import PromptData
 from ...FzfPrompt.previewer.Preview import (
     Preview,
     PreviewChangePreProcessor,
+    PreviewDefinitionArgs,
     PreviewFunction,
     PreviewVariant,
 )
@@ -52,30 +53,51 @@ class PreviewNamespace[T, S]:
             **layout_kwargs,
         )
 
-    def __call__(self, preview: Preview[T, S] | PreviewVariant[T, S]) -> Preview[T, S] | PreviewVariant[T, S]:
+    def __call__(
+        self,
+        preview: Preview[T, S] | PreviewVariant[T, S] | str,
+        **definition: Unpack[PreviewDefinitionArgs],
+    ) -> Preview[T, S] | PreviewVariant[T, S]:
+        """Set the initial preview; a name defines it first, so the common case is one call."""
+        if isinstance(preview, str):
+            preview = self.define(preview, **definition)
+        elif definition:
+            raise TypeError("Preview definition options can only be passed together with a preview name")
+
         if self._initial is not None:
             raise ValueError("The initial preview is already set; a second triggerless preview is not allowed")
         self._initial = preview
         self._mod.add(lambda prompt_data: prompt_data.previewer.set_initial(preview))
         return preview
 
-    # presets
-    def basic(self) -> Preview[T, S]:
-        """Preset for viewing PromptData state"""
-        return self.define("Basic", content=preview_basic, label="PromptData state")
+    def _use_if_initial(self, preview: Preview[T, S], initial: bool) -> Preview[T, S]:
+        if initial:
+            self(preview)
+        return preview
 
-    def fzf_json(self) -> Preview[T, S]:
+    # presets
+    def basic(self, *, initial: bool = False) -> Preview[T, S]:
+        """Preset for viewing PromptData state"""
+        return self._use_if_initial(
+            self.define("Basic", content=preview_basic, label="PromptData state"), initial
+        )
+
+    def fzf_json(self, *, initial: bool = False) -> Preview[T, S]:
         """Preset for viewing fzf JSON"""
         self._mod.add(lambda prompt_data: prompt_data.options.listen())
-        return self.define("fzf json", content=get_fzf_json, label="fzf JSON")
+        return self._use_if_initial(self.define("fzf json", content=get_fzf_json, label="fzf JSON"), initial)
 
-    def fzf_env_vars(self) -> Preview[T, S]:
+    def fzf_env_vars(self, *, initial: bool = False) -> Preview[T, S]:
         """Preset for viewing fzf env vars"""
-        return self.define("fzf env vars", content=get_fzf_env_vars, label="fzf env vars")
+        return self._use_if_initial(
+            self.define("fzf env vars", content=get_fzf_env_vars, label="fzf env vars"), initial
+        )
 
-    def fzf_placeholders(self) -> Preview[T, S]:
+    def fzf_placeholders(self, *, initial: bool = False) -> Preview[T, S]:
         """Preset for viewing fzf placeholders"""
-        return self.define("fzf placeholders", content=get_fzf_placeholders, label="fzf placeholders")
+        return self._use_if_initial(
+            self.define("fzf placeholders", content=get_fzf_placeholders, label="fzf placeholders"), initial
+        )
 
     def file(
         self,
@@ -83,6 +105,8 @@ class PreviewNamespace[T, S]:
         theme: CodeTheme = "dracula",
         plain: bool = True,
         converter: Callable[[T], str | Path] | None = None,
+        *,
+        initial: bool = False,
         **layout_kwargs: Unpack[PreviewLayoutArgs],
     ) -> Preview[T, S]:
         """Preset for viewing files"""
@@ -93,4 +117,6 @@ class PreviewNamespace[T, S]:
                 return "No file selected"
             return FileViewer(language, theme, plain=plain).view(*files, width=int(FZF_PREVIEW_COLUMNS))
 
-        return self.define("View File", content=view_file, label="View file", **layout_kwargs)
+        return self._use_if_initial(
+            self.define("View File", content=view_file, label="View file", **layout_kwargs), initial
+        )
