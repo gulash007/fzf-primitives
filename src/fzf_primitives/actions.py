@@ -15,7 +15,6 @@ from .core.FzfPrompt.options.actions import BaseAction
 from .core.FzfPrompt.previewer.actions import (
     ChangePreviewLabel,
     ChangePreviewWindow,
-    SetAsCurrentPreview,
     ShowAndStorePreviewOutput,
 )
 from .core.FzfPrompt.server import CommandOutput, FzfPlaceholder, PromptEndingAction, ServerCall, VarOutput
@@ -37,7 +36,6 @@ __all__ = [
     "ShowInPreview",
     "ChangePreviewLabel",
     "ChangePreviewWindow",
-    "SetAsCurrentPreview",
     "ShowAndStorePreviewOutput",
     "BaseAction",
     "PromptEndingAction",

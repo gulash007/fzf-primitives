@@ -7,7 +7,7 @@ from ..FzfPrompt import Action, ConflictResolution, PromptData
 from ..FzfPrompt.options import Event, Hotkey, Options
 from ..monitoring import LoggedComponent
 from .on_trigger import OnTrigger
-from .preview_mod import PreviewMod
+from .preview_mod import PreviewNamespace
 from .trigger_adder import attach_event_adder, attach_hotkey_adder
 
 
@@ -16,6 +16,7 @@ class Mod[T, S](LoggedComponent):
         super().__init__()
         self._mods: list[Callable[[PromptData], Any]] = []
         self._options = Options()
+        self.preview = PreviewNamespace[T, S](self)
 
     def apply(self, prompt_data: PromptData[T, S]):
         self.logger.info("---------- Applying mods ----------", trace_point="applying_mods")
@@ -47,12 +48,6 @@ class Mod[T, S](LoggedComponent):
         on_trigger_mod = OnTrigger[T, S](trigger, on_conflict=on_conflict)
         self._mods.append(on_trigger_mod)
         return on_trigger_mod
-
-    # preview
-    def preview(self, trigger: Hotkey | Event | None = None, on_conflict: ConflictResolution = "raise error", main: bool = False):
-        preview_mod = PreviewMod[T, S](trigger, on_conflict=on_conflict, main=main)
-        self._mods.append(preview_mod)
-        return preview_mod
 
     # automations
     # TODO: custom (accepts function acting on PromptData)?

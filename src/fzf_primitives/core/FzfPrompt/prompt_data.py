@@ -11,7 +11,7 @@ from ..monitoring import LoggedComponent
 from .action_menu import ActionMenu
 from .controller import Controller, ExperimentalStateJson
 from .options import Options, Trigger
-from .previewer import Previewer
+from .previewer.previewer import Previewer
 from .server import EndStatus, PostProcessor, PromptState, Server
 
 
@@ -120,7 +120,7 @@ class PromptData[T, S](LoggedComponent):
         return "".join(f"{self.converter(entry)}{self.entries_delimiter}" for entry in self.entries)
 
     def get_current_preview(self) -> str:
-        return self.previewer.current_preview.output
+        return self.previewer.get_output()
 
     @property
     def automator(self) -> Automator[T, S]:

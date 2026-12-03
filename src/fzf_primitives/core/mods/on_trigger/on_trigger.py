@@ -4,7 +4,7 @@ import functools
 import subprocess
 from abc import ABC
 from pathlib import Path
-from typing import Any, Callable, Self, Literal
+from typing import TYPE_CHECKING, Any, Callable, Self, Literal
 
 from ...FzfPrompt import (
     Action,
@@ -24,6 +24,8 @@ from ...FzfPrompt.constants import SHELL_COMMAND
 from ...FzfPrompt.options.actions import BaseAction, ShellCommandActionType
 from ...FzfPrompt.options.triggers import Trigger
 from ...monitoring import LoggedComponent
+from ...FzfPrompt.previewer.Preview import apply_patch
+from ...FzfPrompt.previewer.operations import MutateTransition, PreviewSequence, switch_handle_actions
 from .presets import (
     FILE_EDITORS,
     EntriesGetter,
@@ -38,12 +40,16 @@ from .presets import (
     clip_options,
 )
 
+if TYPE_CHECKING:
+    from ...FzfPrompt.previewer.Preview import Preview, PreviewHandle, PreviewVariant, StateProducer
+
 
 class OnTriggerBase[T, S](ABC, LoggedComponent):
     def __init__(self, trigger: Trigger, on_conflict: ConflictResolution = "raise error"):
         self._on_conflict: ConflictResolution = on_conflict
         self._trigger: Trigger = trigger
         self._binding: Binding[T, S] = Binding("")
+        self._extra_bindings: list[tuple[Binding[T, S], ConflictResolution]] = []
         self._additional_mods: list[Callable[[PromptData[T, S]], Any]] = []
 
     @property
@@ -51,12 +57,21 @@ class OnTriggerBase[T, S](ABC, LoggedComponent):
         return self._binding
 
     def __call__(self, prompt_data: PromptData[T, S]) -> None:
-        prompt_data.action_menu.add(self._trigger, self._binding, on_conflict=self._on_conflict)
+        if self._binding.actions:
+            prompt_data.action_menu.add(self._trigger, self._binding, on_conflict=self._on_conflict)
+        for binding, on_conflict in self._extra_bindings:
+            prompt_data.action_menu.add(self._trigger, binding, on_conflict=on_conflict)
         for mod in self._additional_mods:
             mod(prompt_data)
 
     def run_binding(self, binding: Binding[T, S]) -> Self:
         self._binding += binding
+        return self
+
+    def _add_preview_binding(self, binding: Binding[T, S], on_conflict: ConflictResolution | None) -> Self:
+        if on_conflict is None:
+            return self.run_binding(binding)
+        self._extra_bindings.append((binding, on_conflict))
         return self
 
 
@@ -96,6 +111,48 @@ class OnTrigger[T, S](OnTriggerBase[T, S]):
         self, name: str, get_actions: ActionsBuilder[T, S], *base_actions: BaseAction, bg: bool = False
     ) -> Self:
         return self.run(name, Transform(get_actions, bg=bg), *base_actions)
+
+    # previews
+    def preview(
+        self, preview: Preview[T, S] | PreviewVariant[T, S], *, on_conflict: ConflictResolution | None = None
+    ) -> Self:
+        """Switch to the preview's last state on this trigger"""
+        binding = Binding(f"Switch preview to {preview.name}", Transform(lambda pd: switch_handle_actions(pd, preview)))
+        return self._add_preview_binding(binding, on_conflict)
+
+    def mutate(
+        self,
+        preview: Preview[T, S],
+        producer: StateProducer[T, S],
+        *,
+        name: str = "",
+        auto_apply_first: bool = False,
+        only_when_active: bool = True,
+        focus: bool = True,
+        on_conflict: ConflictResolution | None = None,
+    ) -> Self:
+        """Advance the preview's state with a patch producer; focus the stored state when inactive"""
+        operation = MutateTransition(preview, producer, only_when_active=only_when_active, focus=focus)
+        binding = Binding(f"[{preview.name}] {name or 'mutate'}", Transform(operation.get_actions))
+        if auto_apply_first:
+            self._additional_mods.append(
+                lambda pd: preview.set_last_state(apply_patch(preview.last_state, producer(pd)))
+            )
+        return self._add_preview_binding(binding, on_conflict)
+
+    def cycle_previews(
+        self,
+        previews: list[PreviewHandle[T, S]],
+        *,
+        name: str = "",
+        only_when_active: bool = True,
+        focus: bool = True,
+        on_conflict: ConflictResolution | None = None,
+    ) -> Self:
+        """Advance through preview states; focus the stored state when the sequence is inactive"""
+        sequence = PreviewSequence(previews, only_when_active=only_when_active, focus=focus)
+        binding = Binding(name or f"Cycle previews {sequence.name}", Transform(sequence.get_actions))
+        return self._add_preview_binding(binding, on_conflict)
 
     def move_by(
         self,

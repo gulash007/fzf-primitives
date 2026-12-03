@@ -1,16 +1,12 @@
 from __future__ import annotations
 
-import itertools
 import json
 import subprocess
 from pathlib import Path
 
 from ....utils import CodeTheme, render_to_string
-from ...FzfPrompt import Binding, Preview, PromptData
-from ...FzfPrompt.action_menu.transform import Transform
-from ...FzfPrompt.options import Event, Hotkey
+from ...FzfPrompt import PromptData
 from ...FzfPrompt.server import FzfPlaceholder
-from ...monitoring import LoggedComponent
 
 
 class FileViewer:
@@ -84,30 +80,6 @@ class FileViewer:
         return command
 
 
-# HACK: ❗This object pretends to be a preview but when transform is invoked it injects its previews cyclically
-# into Previewer as current previews (it's never itself a current preview except when made main preview, then it's there only until first replaced).
-class CyclicalPreview[T, S](Preview[T, S], LoggedComponent):
-    def __init__(self, name: str, previews: list[Preview[T, S]], trigger: Hotkey | Event | None = None):
-        LoggedComponent.__init__(self)
-        self._previews = itertools.cycle(previews)
-        initial_preview = next(self._previews)
-        super().__init__(name, **initial_preview.mutation_args)
-        self.preview_change_binding = Binding(name, Transform(self.next))
-        self._current_preview = initial_preview
-
-    def next(self, prompt_data: PromptData[T, S]):
-        if prompt_data.previewer.current_preview.id in (self._current_preview.id, self.id):
-            next_preview = next(self._previews)
-            self.logger.debug(
-                f"Changing preview to next in cycle: {next_preview}",
-                trace_point="cycle_preview_next",
-                current_preview=self._current_preview.name,
-                next_preview=next_preview.name,
-            )
-            self._current_preview = next_preview
-        return self._current_preview.preview_change_binding.actions
-
-
 def preview_basic(prompt_data: PromptData):
     return json.dumps(
         {
@@ -125,8 +97,6 @@ def preview_basic(prompt_data: PromptData):
 
 
 def get_fzf_json(prompt_data: PromptData, FZF_PORT: str):
-    import json
-
     return json.dumps(prompt_data.get_state_json(), indent=2)
 
 

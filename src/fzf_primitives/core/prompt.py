@@ -60,7 +60,7 @@ class Prompt[T, S]:
                 "result", Binding("refresh preview", "refresh-preview"), on_conflict="append"
             )
 
-        self._prompt_data.previewer.resolve_main_preview(self._prompt_data)
+        self._prompt_data.previewer.resolve_initial_preview(self._prompt_data)
         if self._prompt_data.should_run_automator:
             self._prompt_data.automator.prepare()
             self._prompt_data.automator.start()
