@@ -51,8 +51,11 @@ class Automator[T, S](Thread, LoggedComponent):
         time.sleep(Config.automator_delay)
         self.logger.debug(f">>>>> Automating {binding}", trace_point="automating_binding", binding=binding.name)
         if not binding.final_action:
-            binding += Binding(
-                "move to next automated binding", ServerCall(self._move_to_next_binding, command_type="execute-silent")
+            # Reuse the existing action objects: rebuilding a cycling binding with += would reset its cycle.
+            binding = Binding(
+                binding.name,
+                *binding.actions,
+                ServerCall(self._move_to_next_binding, command_type="execute-silent"),
             )
         self._current_actions_to_automate = binding.actions
         self._binding_executed.clear()
