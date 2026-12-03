@@ -4,49 +4,72 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..prompt_data import PromptData
+    from .Preview import Preview, PreviewHandle, PreviewState
 from ...monitoring import LoggedComponent
-from ..server.actions import ServerCall
-from .Preview import Preview
+from ..server import ServerCall
+from .actions import build_output_action
+from .Preview import resolve_handle
 
 
 class Previewer[T, S](LoggedComponent):
-    """Handles storing preview outputs and tracking current preview and possibly other logic associated with previews"""
+    """Tracks the current preview and its installed state, and seeds the initial preview into fzf flags."""
 
     def __init__(self) -> None:
         super().__init__()
-        self._previews: dict[str, Preview[T, S]] = {}
-        self._current_preview: Preview[T, S] | None = None
+        self._initial_entry: PreviewHandle | None = None
+        self._current_preview: Preview | None = None
+        self._current_state: PreviewState | None = None
+
+    def set_initial(self, entry: PreviewHandle) -> None:
+        self._initial_entry = entry
 
     @property
-    def current_preview(self) -> Preview[T, S]:
-        if not self._current_preview:
+    def current_preview_or_none(self) -> Preview | None:
+        return self._current_preview
+
+    @property
+    def current_preview(self) -> Preview:
+        if self._current_preview is None:
             raise RuntimeError("No current preview set")
         return self._current_preview
 
-    def set_current_preview(self, preview: Preview[T, S]):
-        self._current_preview = preview
-
     @property
-    def previews(self) -> list[Preview[T, S]]:
-        return list(self._previews.values())
+    def current_state(self) -> PreviewState:
+        if self._current_state is None:
+            raise RuntimeError("No current preview state set")
+        return self._current_state
 
-    def add(self, preview: Preview[T, S], *, main: bool = False):
-        self.logger.debug(f"📺 Adding preview '{preview.name}'", trace_point="adding_preview")
-        if main or not self._previews:
-            self._current_preview = preview
-        self._previews[preview.id] = preview
+    def set_current(self, preview: Preview, state: PreviewState) -> None:
+        self._current_preview = preview
+        self._current_state = state
+        preview.set_last_state(state)
 
-    def resolve_main_preview(self, prompt_data: PromptData):
-        if self._current_preview:
-            change_preview_output = self._current_preview.change_preview_output
-            if isinstance(change_preview_output, ServerCall):
-                # HACK: Injected trigger (endpoint wasn't actually triggered by 'start' event)
-                prompt_data.server.add_endpoint(change_preview_output, "start")
-            prompt_data.options.preview(change_preview_output.action_value)
-            prompt_data.options.add("--preview-window", self._current_preview.change_preview_window.action_value)
-            prompt_data.options.preview_label(self._current_preview.change_preview_label.action_value)
-            self.logger.debug(
-                f"📺 Resolved main preview '{self._current_preview.name}'",
-                trace_point="resolved_main_preview",
-                preview=self._current_preview.name,
+    def get_output(self) -> str:
+        state = self.current_state
+        if state.output is None:
+            raise RuntimeError(
+                "Preview output is not stored for the current preview "
+                "(set store_output=True for shell previews; Python previews always store)"
             )
+        return state.output
+
+    def resolve_initial_preview(self, prompt_data: PromptData) -> None:
+        if self._initial_entry is None:
+            return
+
+        preview, state = resolve_handle(self._initial_entry, prompt_data)
+        if preview.before_change_do:
+            preview.before_change_do(prompt_data, preview)
+        self.set_current(preview, state)
+
+        output_action = build_output_action(preview, state)
+        if isinstance(output_action, ServerCall):
+            # The endpoint is invoked by fzf's initial --preview command, not by a binding.
+            prompt_data.server.add_endpoint(output_action, "start")
+
+        prompt_data.options.preview(output_action.action_value)
+        prompt_data.options.add("--preview-window", state.layout.action_string())
+        prompt_data.options.preview_label(state.label)
+        self.logger.debug(
+            f"📺 Resolved initial preview '{preview.name}'", trace_point="resolved_initial_preview", preview=preview.name
+        )
