@@ -79,9 +79,14 @@ def prompt_builder():
     )
     prompt.mod.on_hotkey().TAB.run("select next", "down", "select")
     prompt.mod.on_hotkey().CTRL_Q.quit()
-    prompt.mod.preview().custom("basic", show_and_record_preview(preview_basic))
-    prompt.mod.preview("ctrl-y").custom("fzf json", show_and_record_preview(get_fzf_json))
-    prompt.mod.preview("ctrl-6").custom("Hello World", show_and_record_preview(hello_world))
+    basic_preview = prompt.mod.preview.define("basic", content=show_and_record_preview(preview_basic))
+    prompt.mod.preview(basic_preview)
+    prompt.mod.on_hotkey("ctrl-y").preview(
+        prompt.mod.preview.define("fzf json", content=show_and_record_preview(get_fzf_json))
+    )
+    prompt.mod.on_hotkey("ctrl-6").preview(
+        prompt.mod.preview.define("Hello World", content=show_and_record_preview(hello_world))
+    )
 
     return prompt
 

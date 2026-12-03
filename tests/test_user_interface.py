@@ -3,8 +3,9 @@ import pytest
 from fzf_primitives import Prompt
 from fzf_primitives.core.FzfPrompt import BindingConflict
 from fzf_primitives.core.FzfPrompt.options import Options
-from fzf_primitives.core.mods import Mod, OnTrigger, PreviewMod
-from fzf_primitives.core.mods.preview_mod import SpecificPreviewMod, SpecificPreviewOnTrigger
+from fzf_primitives.core.FzfPrompt.previewer import Preview
+from fzf_primitives.core.mods import Mod, OnTrigger
+from fzf_primitives.core.mods.preview_mod import PreviewNamespace
 from fzf_primitives.core.mods.trigger_adder.TriggerAdder import EventAdder, HotkeyAdder
 
 # ruff: noqa: SLF001
@@ -22,11 +23,12 @@ def test_mod_return_value_types():
     assert prompt.mod.on_hotkey().CTRL_C.accept() is None
 
     # test preview modding
-    assert type(prompt.mod.preview()) is PreviewMod
-    assert type(prompt.mod.preview().custom("some preview", "echo hello")) is SpecificPreviewMod
-    assert (
-        type(prompt.mod.preview().custom("some preview", "echo hello").on_hotkey("ctrl-c")) is SpecificPreviewOnTrigger
-    )
+    assert type(prompt.mod.preview) is PreviewNamespace
+    preview = prompt.mod.preview.define("some preview", content="echo hello")
+    assert type(preview) is Preview
+    assert type(prompt.mod.on_hotkey().CTRL_A.preview(preview)) is OnTrigger
+    assert type(prompt.mod.on_hotkey().CTRL_B.mutate(preview, lambda pd: {})) is OnTrigger
+    assert type(prompt.mod.on_hotkey().CTRL_C.cycle_previews([preview])) is OnTrigger
 
     # test chaining options
     assert type(prompt.mod.options) is Options
@@ -40,8 +42,8 @@ def test_mod_return_value_types():
 def test_checking_for_trigger_conflicts():
     prompt = Prompt()
     with pytest.raises(BindingConflict):
-        prompt.mod.on_hotkey().CTRL_A.accept
-        prompt.mod.on_hotkey().CTRL_A.abort
+        prompt.mod.on_hotkey().CTRL_A.accept()
+        prompt.mod.on_hotkey().CTRL_A.abort()
         prompt.mod.apply(prompt._prompt_data)
 
     # clear mod
@@ -88,10 +90,6 @@ def test_trigger_adder_usage():
     assert type(prompt.mod.on_hotkey("ctrl-c")) is OnTrigger
     assert type(prompt.mod.on_event("one")) is OnTrigger
 
-    # used in PreviewMutationMod
-    preview_mod = prompt.mod.preview()
-    preview_mutation_mod = preview_mod.custom("some preview", "echo hello")
-    assert type(preview_mutation_mod.on_hotkey()) is HotkeyAdder
-    assert type(preview_mutation_mod.on_event()) is EventAdder
-    assert type(preview_mutation_mod.on_hotkey("ctrl-c")) is SpecificPreviewOnTrigger
-    assert type(preview_mutation_mod.on_event("one")) is SpecificPreviewOnTrigger
+    preview = prompt.mod.preview.define("some preview", content="echo hello")
+    assert type(prompt.mod.on_hotkey("ctrl-c").preview(preview)) is OnTrigger
+    assert type(prompt.mod.on_event("one").preview(preview)) is OnTrigger

@@ -15,7 +15,7 @@ def test_stream():
     prompt = Prompt(entries, entries_stream=delayed_gen())
     prompt.mod.options.multi()
 
-    prompt.mod.preview().fzf_json()
+    prompt.mod.preview(prompt.mod.preview.fzf_json())
     prompt.mod.on_hotkey().CTRL_N.run_shell_command("get total entries count", "echo $FZF_TOTAL_COUNT && read -n")
     prompt.mod.on_hotkey().CTRL_X.run_function("wait", lambda pd: time.sleep(3)).accept
 

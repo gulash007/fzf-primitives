@@ -19,21 +19,18 @@ def test_basic_transform():
     assert list(result) == [1, 2, 3]
 
 
-TEST_PREVIEW = Preview("test", output_generator=lambda prompt_data: "test", window_size="20%", window_position="up")
+TEST_PREVIEW = Preview("test", content=lambda prompt_data: "test", window_size="20%", window_position="up")
 
 
 @logging_setup.attach
 def test_transform_with_server_calls():
-    def get_preview_change_actions(prompt_data: PromptData):
-        return TEST_PREVIEW.preview_change_binding.actions
-
     prompt = Prompt()
-    prompt.mod.on_hotkey("ctrl-n").run("test", Transform(get_preview_change_actions))
+    prompt.mod.on_hotkey("ctrl-n").preview(TEST_PREVIEW)
     prompt.mod.automate("ctrl-n")
     prompt.mod.automate(Config.default_accept_hotkey)
 
     prompt.run()
-    assert prompt._prompt_data.previewer.current_preview == TEST_PREVIEW  # noqa: SLF001
+    assert prompt._prompt_data.previewer.current_preview is TEST_PREVIEW  # noqa: SLF001
 
 
 @logging_setup.attach
