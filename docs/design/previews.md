@@ -1,6 +1,6 @@
 # Preview redesign
 
-Status: accepted 2026-12-02 as the target model. No code has been written yet. This design supersedes the parked preview refactor on `wip/pending-2026-11-27`; that branch stays as an archive and must not be merged as-is.
+Status: implemented 2026-12-03 (slices 1-4). This design supersedes the parked preview refactor on `wip/pending-2026-11-27`; that branch stays as an archive and must not be merged as-is.
 
 ## PROBLEMS WITH THE CURRENT MODEL
 
@@ -68,10 +68,10 @@ prompt.mod.on_hotkey("ctrl-6").preview(b, on_conflict="cycle with")
 - Sequence and `mutate`: if the current preview is part of the sequence (or is the mutated preview), advance from the state being shown; otherwise focus the stored state without advancing.
 - Options: `only_when_active=True`, `focus=True`; `auto_apply_first` remains a `.mutate(...)` option.
 - Gating tests preview identity, not exact state equality; two variants of one preview are the same preview for focus purposes.
-- Switching to a preview installs its last state.
+- Switching to a preview installs its last state. In a sequence, a plain preview entry contributes its baseline state — so the sequence can return to it after a variant — while a variant entry contributes the derived state.
 - Window kwargs compile to a complete fzf window spec on every emission; raw `window` strings pass through.
 - `store_output` is per state; Python content always stores, shell content stores only when the flag is set. `get_current_preview()` returns the installed state's output; clip helpers require stored output.
-- `before_change_do` belongs to the preview and runs when the current preview identity changes to it, not between variants of the same preview.
+- `before_change_do` belongs to the preview and runs when the current preview identity changes to it, not between variants of the same preview; seeding the initial preview counts as such a change.
 - Labels default to empty; the name is Python-side identity, the label is text on the preview border.
 
 ## MIGRATION
@@ -89,5 +89,5 @@ prompt.mod.on_hotkey("ctrl-6").preview(b, on_conflict="cycle with")
 
 ## OPEN DETAILS
 
-- Exact method spellings may shift during implementation.
-- Module layout is not fixed yet.
+- Method spellings may still shift.
+- Implementation lives in `previewer/` (Preview, PreviewLayout, operations, actions) and `mods/preview_mod/`.
