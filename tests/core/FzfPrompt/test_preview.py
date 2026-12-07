@@ -208,8 +208,8 @@ def test_conflict_cycling_between_previews():
     first = prompt.mod.preview.define("first", content=record_preview_name("first"))
     second = prompt.mod.preview.define("second", content=record_preview_name("second"))
     prompt.mod.preview(first)
-    prompt.mod.on_hotkey("ctrl-x").preview(second, on_conflict="cycle with")
-    prompt.mod.on_hotkey("ctrl-x").preview(first, on_conflict="cycle with")
+    prompt.mod.on_hotkey("ctrl-x", on_conflict="cycle with").preview(second)
+    prompt.mod.on_hotkey("ctrl-x", on_conflict="cycle with").preview(first)
 
     prompt.mod.automate("ctrl-x")
     prompt.mod.automate("ctrl-x")
