@@ -72,12 +72,13 @@ prompt.mod.on_hotkey("ctrl-y").cycle_previews([
 Conflict cycling stays on registration:
 
 ```python
-prompt.mod.on_hotkey("ctrl-6").preview(a, on_conflict="cycle with")
-prompt.mod.on_hotkey("ctrl-6").preview(b, on_conflict="cycle with")
+prompt.mod.on_hotkey("ctrl-6", on_conflict="cycle with").preview(a)
+prompt.mod.on_hotkey("ctrl-6", on_conflict="cycle with").preview(b)
 ```
 
 ## SEMANTICS
 
+- Conflict policy belongs to the trigger declaration (`on_hotkey(..., on_conflict=...)`), never to a preview action; chaining on a trigger composes actions for one invocation only.
 - Sequence and `mutate`: if the current preview is part of the sequence (or is the mutated preview), advance from the state being shown; otherwise focus the stored state without advancing.
 - Options: `only_when_active=True`, `focus=True`; `auto_apply_first` remains a `.mutate(...)` option.
 - Gating tests preview identity, not exact state equality; two variants of one preview are the same preview for focus purposes.

@@ -54,7 +54,6 @@ class OnTriggerBase[T, S](ABC, LoggedComponent):
         self._on_conflict: ConflictResolution = on_conflict
         self._trigger: Trigger = trigger
         self._binding: Binding[T, S] = Binding("")
-        self._extra_bindings: list[tuple[Binding[T, S], ConflictResolution]] = []
         self._additional_mods: list[Callable[[PromptData[T, S]], Any]] = []
 
     @property
@@ -64,19 +63,11 @@ class OnTriggerBase[T, S](ABC, LoggedComponent):
     def __call__(self, prompt_data: PromptData[T, S]) -> None:
         if self._binding.actions:
             prompt_data.action_menu.add(self._trigger, self._binding, on_conflict=self._on_conflict)
-        for binding, on_conflict in self._extra_bindings:
-            prompt_data.action_menu.add(self._trigger, binding, on_conflict=on_conflict)
         for mod in self._additional_mods:
             mod(prompt_data)
 
     def run_binding(self, binding: Binding[T, S]) -> Self:
         self._binding += binding
-        return self
-
-    def _add_preview_binding(self, binding: Binding[T, S], on_conflict: ConflictResolution | None) -> Self:
-        if on_conflict is None:
-            return self.run_binding(binding)
-        self._extra_bindings.append((binding, on_conflict))
         return self
 
 
@@ -121,8 +112,6 @@ class OnTrigger[T, S](OnTriggerBase[T, S]):
     def preview(
         self,
         preview: Preview[T, S] | PreviewVariant[T, S] | str,
-        *,
-        on_conflict: ConflictResolution | None = None,
         **definition: Unpack[PreviewDefinitionArgs],
     ) -> Self:
         """Switch to the preview's last state; a name defines the preview first."""
@@ -132,7 +121,7 @@ class OnTrigger[T, S](OnTriggerBase[T, S]):
             raise TypeError("Preview definition options can only be passed together with a preview name")
 
         binding = Binding(f"Switch preview to {preview.name}", Transform(lambda pd: switch_handle_actions(pd, preview)))
-        return self._add_preview_binding(binding, on_conflict)
+        return self.run_binding(binding)
 
     def mutate(
         self,
@@ -143,7 +132,6 @@ class OnTrigger[T, S](OnTriggerBase[T, S]):
         auto_apply_first: bool = False,
         only_when_active: bool = True,
         focus: bool = True,
-        on_conflict: ConflictResolution | None = None,
     ) -> Self:
         """Advance the preview's state with a patch producer; focus the stored state when inactive"""
         operation = MutateTransition(preview, producer, only_when_active=only_when_active, focus=focus)
@@ -152,7 +140,7 @@ class OnTrigger[T, S](OnTriggerBase[T, S]):
             self._additional_mods.append(
                 lambda pd: preview.set_last_state(apply_patch(preview.last_state, producer(pd)))
             )
-        return self._add_preview_binding(binding, on_conflict)
+        return self.run_binding(binding)
 
     def cycle_previews(
         self,
@@ -161,12 +149,11 @@ class OnTrigger[T, S](OnTriggerBase[T, S]):
         name: str = "",
         only_when_active: bool = True,
         focus: bool = True,
-        on_conflict: ConflictResolution | None = None,
     ) -> Self:
         """Advance through preview states; focus the stored state when the sequence is inactive"""
         sequence = PreviewSequence(previews, only_when_active=only_when_active, focus=focus)
         binding = Binding(name or f"Cycle previews {sequence.name}", Transform(sequence.get_actions))
-        return self._add_preview_binding(binding, on_conflict)
+        return self.run_binding(binding)
 
     def move_by(
         self,

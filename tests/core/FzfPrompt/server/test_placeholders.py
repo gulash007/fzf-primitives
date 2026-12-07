@@ -68,8 +68,8 @@ def get_placeholder_prompt():
     prompt = Prompt([1, 2, 3])
     mod = prompt.mod
     mod.preview(mod.preview.fzf_env_vars())
-    mod.on_hotkey("ctrl-n").preview(mod.preview.fzf_placeholders(), on_conflict="cycle with")
-    mod.on_hotkey("ctrl-n").preview(mod.preview.fzf_env_vars(), on_conflict="cycle with")
+    mod.on_hotkey("ctrl-n", on_conflict="cycle with").preview(mod.preview.fzf_placeholders())
+    mod.on_hotkey("ctrl-n", on_conflict="cycle with").preview(mod.preview.fzf_env_vars())
 
     return prompt
 
