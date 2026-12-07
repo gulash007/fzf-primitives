@@ -64,7 +64,7 @@ class PreviewTransition:
         raise NotImplementedError
 
 
-class MutateTransition(PreviewTransition):
+class UpdateTransition(PreviewTransition):
     def __init__(
         self,
         preview: Preview,

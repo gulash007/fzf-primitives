@@ -80,13 +80,13 @@ def prompt_builder():
     preview_mutation_generator = VectorGenerator(mutation_dict, get_mutation_args)
     complex_preview = prompt.mod.preview.define("Hello World")
     prompt.mod.on_hotkey("ctrl-6").preview(complex_preview)
-    prompt.mod.on_hotkey().CTRL_X.mutate(
+    prompt.mod.on_hotkey().CTRL_X.update_preview(
         complex_preview,
         lambda pd: preview_mutation_generator.next("is hello"),
         name="Cycle between hello right/bye left",
         auto_apply_first=True,
     )
-    prompt.mod.on_hotkey().CTRL_Z.mutate(
+    prompt.mod.on_hotkey().CTRL_Z.update_preview(
         complex_preview,
         lambda pd: preview_mutation_generator.next("has world"),
         name="Cycle between world/no world",

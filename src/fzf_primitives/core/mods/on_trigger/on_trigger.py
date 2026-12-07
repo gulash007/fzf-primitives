@@ -25,7 +25,7 @@ from ...FzfPrompt.options.actions import BaseAction, ShellCommandActionType
 from ...FzfPrompt.options.triggers import Trigger
 from ...monitoring import LoggedComponent
 from ...FzfPrompt.previewer.Preview import Preview, apply_patch
-from ...FzfPrompt.previewer.operations import MutateTransition, PreviewSequence, switch_handle_actions
+from ...FzfPrompt.previewer.operations import PreviewSequence, UpdateTransition, switch_handle_actions
 from .presets import (
     FILE_EDITORS,
     EntriesGetter,
@@ -123,7 +123,7 @@ class OnTrigger[T, S](OnTriggerBase[T, S]):
         binding = Binding(f"Switch preview to {preview.name}", Transform(lambda pd: switch_handle_actions(pd, preview)))
         return self.run_binding(binding)
 
-    def mutate(
+    def update_preview(
         self,
         preview: Preview[T, S],
         producer: StateProducer[T, S],
@@ -133,9 +133,9 @@ class OnTrigger[T, S](OnTriggerBase[T, S]):
         only_when_active: bool = True,
         focus: bool = True,
     ) -> Self:
-        """Advance the preview's state with a patch producer; focus the stored state when inactive"""
-        operation = MutateTransition(preview, producer, only_when_active=only_when_active, focus=focus)
-        binding = Binding(f"[{preview.name}] {name or 'mutate'}", Transform(operation.get_actions))
+        """Update the preview's state with a patch producer; focus the stored state when inactive"""
+        operation = UpdateTransition(preview, producer, only_when_active=only_when_active, focus=focus)
+        binding = Binding(f"[{preview.name}] {name or 'update'}", Transform(operation.get_actions))
         if auto_apply_first:
             self._additional_mods.append(
                 lambda pd: preview.set_last_state(apply_patch(preview.last_state, producer(pd)))
