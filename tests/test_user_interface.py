@@ -27,7 +27,7 @@ def test_mod_return_value_types():
     preview = prompt.mod.preview.define("some preview", content="echo hello")
     assert type(preview) is Preview
     assert type(prompt.mod.on_hotkey().CTRL_A.preview(preview)) is OnTrigger
-    assert type(prompt.mod.on_hotkey().CTRL_B.mutate(preview, lambda pd: {})) is OnTrigger
+    assert type(prompt.mod.on_hotkey().CTRL_B.update_preview(preview, lambda pd: {})) is OnTrigger
     assert type(prompt.mod.on_hotkey().CTRL_C.cycle_previews([preview])) is OnTrigger
 
     # test chaining options

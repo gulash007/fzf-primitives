@@ -5,7 +5,7 @@ import pytest
 from fzf_primitives import LoggingSetup, Prompt, PromptData
 from fzf_primitives.config import Config
 from fzf_primitives.core.FzfPrompt.previewer import Preview
-from fzf_primitives.core.FzfPrompt.previewer.operations import MutateTransition, PreviewSequence
+from fzf_primitives.core.FzfPrompt.previewer.operations import PreviewSequence, UpdateTransition
 from fzf_primitives.core.FzfPrompt.previewer.PreviewLayout import PreviewLayout
 from fzf_primitives.core.FzfPrompt.server import CommandOutput
 from fzf_primitives.core.mods.preview_mod import FileViewer
@@ -158,7 +158,7 @@ def test_sequence_focuses_stored_state_then_advances():
 
 
 @logging_setup.attach
-def test_mutate_preview():
+def test_update_preview():
     prompt = Prompt(obj=[])
     base = prompt.mod.preview.define("base", content=lambda pd: "")
     third = prompt.mod.preview.define("third", content=record_preview_name("third"))
@@ -169,7 +169,7 @@ def test_mutate_preview():
         ]
     )
     prompt.mod.preview(base)
-    prompt.mod.on_hotkey("ctrl-y").mutate(base, lambda pd: next(patches))
+    prompt.mod.on_hotkey("ctrl-y").update_preview(base, lambda pd: next(patches))
     prompt.mod.on_hotkey("ctrl-x").preview(third)
 
     prompt.mod.automate("ctrl-y")
@@ -304,7 +304,7 @@ def test_sequence_returns_to_preview_baseline_after_variant():
     assert prompt_data.previewer.current_state is base.baseline_state
 
 
-def test_mutate_applies_only_when_active_and_focuses_last_state():
+def test_update_applies_only_when_active_and_focuses_last_state():
     prompt_data = PromptData()
     preview = Preview("preview", content=lambda pd: "base")
     other = Preview("other", content=lambda pd: "other")
@@ -314,7 +314,7 @@ def test_mutate_applies_only_when_active_and_focuses_last_state():
         calls.append(1)
         return {"label": f"v{len(calls)}"}
 
-    transition = MutateTransition(preview, producer)
+    transition = UpdateTransition(preview, producer)
     prompt_data.previewer.set_current(preview, preview.baseline_state)
     transition.get_actions(prompt_data)
     assert calls == [1]
