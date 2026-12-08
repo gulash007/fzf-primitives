@@ -39,6 +39,17 @@ def test_mod_return_value_types():
     assert type(prompt.mod.default()) is Mod
 
 
+def test_default_preset_binds_clip_hotkeys():
+    prompt = Prompt()
+    prompt.mod.default()
+    prompt.mod.apply(prompt._prompt_data)
+
+    bindings = prompt._prompt_data.action_menu.bindings
+    assert bindings["ctrl-c"].name == "clip"
+    assert bindings["ctrl-x"].name == "clip current preview"
+    assert bindings["ctrl-y"].name == "clip options"
+
+
 def test_checking_for_trigger_conflicts():
     prompt = Prompt()
     with pytest.raises(BindingConflict):
