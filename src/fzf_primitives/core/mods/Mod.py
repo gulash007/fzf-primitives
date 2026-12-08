@@ -80,7 +80,7 @@ class Mod[T, S](LoggedComponent):
     # presets
     def default(self) -> Self:
         """Some default useful preset"""
-        self.on_hotkey().CTRL_C.clip
-        self.on_hotkey().CTRL_X.clip_current_preview
-        self.on_hotkey().CTRL_Y.clip_options
+        self.on_hotkey().CTRL_C.clip()
+        self.on_hotkey().CTRL_X.clip_current_preview()
+        self.on_hotkey().CTRL_Y.clip_options()
         return self
