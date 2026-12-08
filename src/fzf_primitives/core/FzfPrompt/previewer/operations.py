@@ -20,9 +20,6 @@ from .Preview import (
 
 def switch_state_actions(prompt_data: PromptData, preview: Preview, state: PreviewState) -> list:
     previewer = prompt_data.previewer
-    if previewer.current_preview_or_none is not preview and preview.before_change_do:
-        preview.before_change_do(prompt_data, preview)
-
     previewer.set_current(preview, state)
 
     # ❗ The window change must happen before the output action: Python preview functions read FZF_PREVIEW_* sizes.

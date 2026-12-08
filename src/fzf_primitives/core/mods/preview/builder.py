@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING, Callable, Unpack
 from ...FzfPrompt import PromptData
 from ...FzfPrompt.previewer.Preview import (
     Preview,
-    PreviewChangePreProcessor,
     PreviewDefinitionArgs,
     PreviewFunction,
     PreviewVariant,
@@ -40,7 +39,6 @@ class PreviewBuilder[T, S]:
         window: str | None = None,
         label: str = "",
         store_output: bool = False,
-        before_change_do: PreviewChangePreProcessor[T, S] | None = None,
         **layout_kwargs: Unpack[PreviewLayoutArgs],
     ) -> Preview[T, S]:
         return Preview(
@@ -49,7 +47,6 @@ class PreviewBuilder[T, S]:
             window=window,
             label=label,
             store_output=store_output,
-            before_change_do=before_change_do,
             **layout_kwargs,
         )
 
