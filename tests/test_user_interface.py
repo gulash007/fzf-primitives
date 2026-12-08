@@ -5,7 +5,7 @@ from fzf_primitives.core.FzfPrompt import BindingConflict
 from fzf_primitives.core.FzfPrompt.options import Options
 from fzf_primitives.core.FzfPrompt.previewer import Preview
 from fzf_primitives.core.mods import Mod, OnTrigger
-from fzf_primitives.core.mods.preview_mod import PreviewNamespace
+from fzf_primitives.core.mods.preview import PreviewBuilder
 from fzf_primitives.core.mods.trigger_adder.TriggerAdder import EventAdder, HotkeyAdder
 
 # ruff: noqa: SLF001
@@ -23,7 +23,7 @@ def test_mod_return_value_types():
     assert prompt.mod.on_hotkey().CTRL_C.accept() is None
 
     # test preview modding
-    assert type(prompt.mod.preview) is PreviewNamespace
+    assert type(prompt.mod.preview) is PreviewBuilder
     preview = prompt.mod.preview.define("some preview", content="echo hello")
     assert type(preview) is Preview
     assert type(prompt.mod.on_hotkey().CTRL_A.preview(preview)) is OnTrigger

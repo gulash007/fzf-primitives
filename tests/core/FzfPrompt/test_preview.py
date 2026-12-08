@@ -8,7 +8,7 @@ from fzf_primitives.core.FzfPrompt.previewer import Preview
 from fzf_primitives.core.FzfPrompt.previewer.operations import PreviewSequence, UpdateTransition
 from fzf_primitives.core.FzfPrompt.previewer.PreviewLayout import PreviewLayout
 from fzf_primitives.core.FzfPrompt.server import CommandOutput
-from fzf_primitives.core.mods.preview_mod import FileViewer
+from fzf_primitives.core.mods.preview import FileViewer
 from fzf_primitives.core.monitoring import INTERNAL_LOG_DIR
 
 logging_setup = LoggingSetup(INTERNAL_LOG_DIR / "test_preview")
