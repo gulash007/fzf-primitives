@@ -116,12 +116,14 @@ class PreviewSequence(PreviewTransition):
         return preview, state
 
     def _next_index(self, prompt_data: PromptData) -> int:
-        current_state = prompt_data.previewer.current_state
-        for index in range(len(self.entries)):
-            state = self._resolved.get(index)
-            if state is None:
-                handle = self.entries[index]
-                state = handle.cached_state if isinstance(handle, PreviewVariant) else handle.baseline_state
-            if state is current_state:
-                return (index + 1) % len(self.entries)
+        previewer = prompt_data.previewer
+        if previewer.current_preview_or_none is not None:
+            current_state = previewer.current_state
+            for index in range(len(self.entries)):
+                state = self._resolved.get(index)
+                if state is None:
+                    handle = self.entries[index]
+                    state = handle.cached_state if isinstance(handle, PreviewVariant) else handle.baseline_state
+                if state is current_state:
+                    return (index + 1) % len(self.entries)
         return (self._pointer + 1) % len(self.entries)
