@@ -1,6 +1,6 @@
 # Preview API uses opaque handles and one state-transition primitive
 
-A preview is created by a builder method and passed around as an opaque handle: users never import or construct the type, and all settings — content, layout, label, storage, before-change hook — live on the handle. Everything a trigger does to a preview goes through one state-transition primitive: switching installs a state, updating applies a patch producer, and cycling advances a sequence of states; an update is a one-element sequence, so the "advance only when active, otherwise focus the last state" rule is shared rather than reimplemented.
+A preview is created by a builder method and passed around as an opaque handle: users never import or construct the type, and all settings — content, layout, label, and storage — live on the handle. Everything a trigger does to a preview goes through one state-transition primitive: switching installs a state, updating applies a patch producer, and cycling advances a sequence of states; an update is a one-element sequence, so the "advance only when active, otherwise focus the last state" rule is shared rather than reimplemented.
 
 ## CONSIDERED OPTIONS
 

@@ -58,8 +58,6 @@ class Previewer[T, S](LoggedComponent):
             return
 
         preview, state = resolve_handle(self._initial_entry, prompt_data)
-        if preview.before_change_do:
-            preview.before_change_do(prompt_data, preview)
         self.set_current(preview, state)
 
         output_action = build_output_action(preview, state)

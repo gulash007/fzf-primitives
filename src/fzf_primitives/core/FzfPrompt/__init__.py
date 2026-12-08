@@ -11,7 +11,7 @@ from .action_menu.parametrized_actions import Action, ShellCommand
 from .action_menu.transform import ActionsBuilder, Transform
 from .controller import Controller
 from .execute_fzf import execute_fzf
-from .previewer import Preview, PreviewChangePreProcessor, PreviewFunction
+from .previewer import Preview, PreviewFunction
 from .prompt_data import PromptData, Result
 from .server import (
     EndStatus,
@@ -39,7 +39,6 @@ __all__ = [
     "EndStatus",
     "Preview",
     "PreviewFunction",
-    "PreviewChangePreProcessor",
     "Transform",
     "ActionsBuilder",
     "Controller",

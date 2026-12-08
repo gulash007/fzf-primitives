@@ -182,26 +182,6 @@ def test_update_preview():
 
 
 @logging_setup.attach
-def test_before_change_do_runs_when_switching_preview():
-    calls = []
-    prompt = Prompt(obj=[])
-    first = prompt.mod.preview.define("first", content=record_preview_name("first"))
-    second = prompt.mod.preview.define(
-        "second",
-        content=record_preview_name("second"),
-        before_change_do=lambda pd, preview: calls.append(preview.name),
-    )
-    prompt.mod.preview(first)
-    prompt.mod.on_hotkey("ctrl-x").preview(second)
-
-    prompt.mod.automate("ctrl-x")
-    prompt.mod.automate(Config.default_accept_hotkey)
-    prompt.run()
-
-    assert calls == ["second"]
-
-
-@logging_setup.attach
 def test_conflict_cycling_between_previews():
     prompt = Prompt(obj=[])
     first = prompt.mod.preview.define("first", content=record_preview_name("first"))

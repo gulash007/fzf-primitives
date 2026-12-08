@@ -85,7 +85,6 @@ prompt.mod.on_hotkey("ctrl-6", on_conflict="cycle with").preview(b)
 - Switching to a preview installs its last state. In a sequence, a plain preview entry contributes its baseline state — so the sequence can return to it after a variant — while a variant entry contributes the derived state.
 - Window kwargs compile to a complete fzf window spec on every emission; raw `window` strings pass through.
 - `store_output` is per state; Python content always stores, shell content stores only when the flag is set. `get_current_preview()` returns the installed state's output; clip helpers require stored output.
-- `before_change_do` belongs to the preview and runs when the current preview identity changes to it, not between variants of the same preview; seeding the initial preview counts as such a change.
 - Labels default to empty; the name is Python-side identity, the label is text on the preview border.
 
 ## MIGRATION

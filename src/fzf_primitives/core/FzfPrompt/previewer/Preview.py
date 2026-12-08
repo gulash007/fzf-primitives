@@ -12,7 +12,6 @@ if TYPE_CHECKING:
     from ..prompt_data import PromptData
 
 type PreviewFunction[T, S] = ServerCallFunctionGeneric[T, S, str]
-type PreviewChangePreProcessor[T, S] = Callable[[PromptData[T, S], Preview[T, S]], Any]
 type StateProducer[T, S] = Callable[[PromptData[T, S]], PreviewPatch]
 type PreviewHandle[T, S] = Preview[T, S] | PreviewVariant[T, S]
 
@@ -45,7 +44,6 @@ class PreviewDefinitionArgs(PreviewLayoutArgs, total=False):
     window: str
     label: str
     store_output: bool
-    before_change_do: Callable[..., Any]
 
 
 @dataclass
@@ -66,12 +64,10 @@ class Preview[T, S]:
         window: str | None = None,
         label: str = "",
         store_output: bool = False,
-        before_change_do: PreviewChangePreProcessor[T, S] | None = None,
         **layout_kwargs: Unpack[PreviewLayoutArgs],
     ) -> None:
         self.name = name
         self.id = f"{name}#{id(self)}"
-        self.before_change_do = before_change_do
         self._baseline_state = PreviewState(
             content=content,
             layout=PreviewLayout.from_kwargs(window, **layout_kwargs),
