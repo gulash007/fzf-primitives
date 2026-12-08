@@ -257,6 +257,17 @@ def test_sequence_focuses_stored_state_without_advancing_when_inactive():
     assert prompt_data.previewer.current_preview is first
 
 
+def test_sequence_advances_without_a_current_preview():
+    prompt_data = PromptData()
+    first = Preview("first", content=lambda pd: "first")
+    second = Preview("second", content=lambda pd: "second")
+    sequence = PreviewSequence([first, second], only_when_active=False)
+
+    sequence.get_actions(prompt_data)
+
+    assert prompt_data.previewer.current_preview is second
+
+
 def test_sequence_advances_from_directly_switched_state():
     prompt_data = PromptData()
     first = Preview("first", content=lambda pd: "first")
