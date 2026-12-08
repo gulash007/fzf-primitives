@@ -1,4 +1,4 @@
-from fzf_primitives.core.mods.preview import FileViewer
+from fzf_primitives import FileViewer
 
 
 def test_file_viewer_pygmentize_language_excludes_guessing():
