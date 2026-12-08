@@ -7,7 +7,7 @@ from ..FzfPrompt import Action, ConflictResolution, PromptData
 from ..FzfPrompt.options import Event, Hotkey, Options
 from ..monitoring import LoggedComponent
 from .on_trigger import OnTrigger
-from .preview_mod import PreviewNamespace
+from .preview import PreviewBuilder
 from .trigger_adder import attach_event_adder, attach_hotkey_adder
 
 
@@ -16,7 +16,7 @@ class Mod[T, S](LoggedComponent):
         super().__init__()
         self._mods: list[Callable[[PromptData], Any]] = []
         self._options = Options()
-        self.preview = PreviewNamespace[T, S](self)
+        self.preview = PreviewBuilder[T, S](self)
 
     def apply(self, prompt_data: PromptData[T, S]):
         self.logger.info("---------- Applying mods ----------", trace_point="applying_mods")

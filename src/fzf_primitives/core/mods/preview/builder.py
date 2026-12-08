@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from ..Mod import Mod
 
 
-class PreviewNamespace[T, S]:
+class PreviewBuilder[T, S]:
     """The `mod.preview` entry point: definitions, the initial preview, and presets."""
 
     def __init__(self, mod: Mod[T, S]) -> None:

@@ -104,4 +104,4 @@ prompt.mod.on_hotkey("ctrl-6", on_conflict="cycle with").preview(b)
 ## OPEN DETAILS
 
 - Method spellings may still shift.
-- Implementation lives in `previewer/` (Preview, PreviewLayout, operations, actions) and `mods/preview_mod/`.
+- Implementation lives in `previewer/` (Preview, PreviewLayout, operations, actions) and `mods/preview/`.
