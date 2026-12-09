@@ -216,6 +216,65 @@ def test_window_layout_raw_escape_hatch():
     assert PreviewLayout.from_kwargs(window="up:60%").action_string() == "up:60%"
 
 
+def test_invalid_border_fails_at_preview_definition():
+    with pytest.raises(ValueError, match="border"):
+        Preview("bad border", content="x", border="bogus")
+
+
+def test_invalid_window_size_fails_at_preview_definition():
+    with pytest.raises(ValueError, match="window_size"):
+        Preview("bad size", content="x", window_size="100%")
+
+    with pytest.raises(ValueError, match="window_size"):
+        Preview("bad size", content="x", window_size="60")
+
+
+def test_negative_scroll_fails_at_preview_definition():
+    with pytest.raises(ValueError, match="scroll"):
+        Preview("bad scroll", content="x", scroll=-1)
+
+
+def test_scroll_offsets_without_scroll_fail_at_preview_definition():
+    with pytest.raises(ValueError, match="require scroll"):
+        Preview("bad scroll", content="x", scroll_offsets=(1,))
+
+
+def test_size_threshold_without_alternative_layout_fails_at_preview_definition():
+    with pytest.raises(ValueError, match="alternative_layout is required"):
+        Preview("bad threshold", content="x", size_threshold=30)
+
+
+def test_valid_alternative_layout_is_accepted():
+    preview = Preview("responsive", content="x", size_threshold=30, alternative_layout="up,30%")
+    assert preview.baseline_state.layout.action_string().endswith("<30(up,30%)")
+
+
+def test_invalid_layout_patch_fails_at_variant_creation():
+    preview = Preview("base", content="x")
+
+    with pytest.raises(ValueError, match="border"):
+        preview.variant(border="bogus")
+
+    with pytest.raises(ValueError, match="window_size"):
+        preview.variant(window_size="60")
+
+
+def test_threshold_patch_without_alternative_fails_at_variant_creation():
+    preview = Preview("base", content="x")
+    with pytest.raises(ValueError, match="alternative_layout is required"):
+        preview.variant(size_threshold=30)
+
+
+def test_scroll_patch_validates_against_the_merged_layout():
+    without_scroll = Preview("base", content="x")
+    with pytest.raises(ValueError, match="require scroll"):
+        without_scroll.variant(scroll_offsets=(1,))
+
+    with_scroll = Preview("scrolled", content="x", scroll=1)
+    variant = with_scroll.variant(scroll_offsets=(2,))
+    assert variant.state(None).layout.action_string() == "right,50%,wrap,+1+2"
+
+
 def test_variant_derives_from_baseline():
     preview = Preview("diff", content="base", window_position="up", window_size="60%", label="full")
     variant = preview.variant(window_position="right")
