@@ -23,12 +23,56 @@ WalkerValue = Literal["file", "dir", "follow", "hidden"]
 
 # UI
 Layout = Literal["default", "reverse", "reverse-list"]
+Style = Literal[
+    "default",
+    "minimal",
+    "full",
+    "full:rounded",
+    "full:sharp",
+    "full:bold",
+    "full:double",
+    "full:dashed",
+    "full:block",
+    "full:thinblock",
+    "full:horizontal",
+    "full:vertical",
+    "full:line",
+    "full:top",
+    "full:bottom",
+    "full:left",
+    "full:right",
+    "full:none",
+]
 Border = Literal[
     "rounded",
     "sharp",
     "bold",
     "double",
     "dashed",
+    "block",
+    "thinblock",
+    "horizontal",
+    "vertical",
+    "line",
+    "top",
+    "bottom",
+    "left",
+    "right",
+    "none",
+]
+# --preview-window also accepts up/down as aliases for its border style
+PreviewWindowBorder = Border | Literal["up", "down"]
+# header and footer borders also accept the inline style
+SectionBorder = Border | Literal["inline"]
+# --list-border does not support the line style
+ListBorder = Literal[
+    "rounded",
+    "sharp",
+    "bold",
+    "double",
+    "dashed",
+    "block",
+    "thinblock",
     "horizontal",
     "vertical",
     "top",
@@ -40,6 +84,7 @@ Border = Literal[
 LabelPosition = Literal["top", "bottom"]
 WindowPosition = Literal["up", "down", "left", "right", "next"]
 RelativeWindowSize = Literal[
+    "0%",
     "1%",
     "2%",
     "3%",
@@ -147,6 +192,7 @@ FzfOption = Literal[
     "--algo",
     "--ambidouble",
     "--ansi",
+    "--bash",
     "--bench",
     "--bind",
     "--black",
@@ -167,6 +213,7 @@ FzfOption = Literal[
     "--extended",
     "--filepath-word",
     "--filter",
+    "--fish",
     "--footer",
     "--footer-border",
     "--footer-label",
@@ -186,6 +233,7 @@ FzfOption = Literal[
     "--header-lines",
     "--header-lines-border",
     "--height",
+    "--help",
     "--highlight-line",
     "--history",
     "--history-size",
@@ -207,6 +255,7 @@ FzfOption = Literal[
     "--listen",
     "--listen-unsafe",
     "--literal",
+    "--man",
     "--margin",
     "--marker",
     "--marker-multi-line",
@@ -284,6 +333,7 @@ FzfOption = Literal[
     "--no-wrap",
     "--no-wrap-word",
     "--nth",
+    "--nushell",
     "--padding",
     "--pointer",
     "--popup",
@@ -318,6 +368,7 @@ FzfOption = Literal[
     "--track",
     "--tty-default",
     "--unicode",
+    "--version",
     "--walker",
     "--walker-root",
     "--walker-skip",
@@ -326,4 +377,5 @@ FzfOption = Literal[
     "--wrap",
     "--wrap-sign",
     "--wrap-word",
+    "--zsh",
 ]

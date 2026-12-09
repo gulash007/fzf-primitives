@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Callable, Unpack, cast
 
-from ..options import RelativeWindowSize, WindowPosition
+from ..options import PreviewWindowBorder, RelativeWindowSize, WindowPosition
 from ..server import ServerCallFunctionGeneric
 from .PreviewLayout import LAYOUT_FIELDS, PATCH_FIELDS, PreviewLayout, PreviewLayoutArgs
 
@@ -24,7 +24,7 @@ class PreviewPatch(PreviewLayoutArgs, total=False):
     window_position: WindowPosition
     window_size: int | RelativeWindowSize
     line_wrap: bool
-    border: str
+    border: PreviewWindowBorder
     wrap_word: bool
     follow: bool
     cycle: bool

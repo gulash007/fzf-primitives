@@ -4,29 +4,9 @@ import re
 from dataclasses import dataclass, replace
 from typing import TypedDict, Unpack, get_args
 
-from ..options import RelativeWindowSize, WindowPosition
+from ..options import Border, PreviewWindowBorder, RelativeWindowSize, WindowPosition
 
-PREVIEW_BORDER_STYLES = frozenset(
-    {
-        "rounded",
-        "sharp",
-        "bold",
-        "double",
-        "dashed",
-        "block",
-        "thinblock",
-        "horizontal",
-        "vertical",
-        "line",
-        "top",
-        "up",
-        "bottom",
-        "down",
-        "left",
-        "right",
-        "none",
-    }
-)
+PREVIEW_BORDER_STYLES = frozenset(get_args(Border)) | {"up", "down"}
 WINDOW_POSITIONS = frozenset(get_args(WindowPosition))
 _PERCENT_WINDOW_SIZE = re.compile(r"^(\d+)%$")
 
@@ -35,7 +15,7 @@ class PreviewLayoutArgs(TypedDict, total=False):
     window_position: WindowPosition
     window_size: int | RelativeWindowSize
     line_wrap: bool
-    border: str
+    border: PreviewWindowBorder
     wrap_word: bool
     follow: bool
     cycle: bool
@@ -65,7 +45,7 @@ class PreviewLayout:
     window_position: WindowPosition | None = "right"
     window_size: int | RelativeWindowSize | None = "50%"
     line_wrap: bool | None = True
-    border: str | None = None
+    border: PreviewWindowBorder | None = None
     wrap_word: bool | None = None
     follow: bool | None = None
     cycle: bool | None = None

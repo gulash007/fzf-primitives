@@ -212,6 +212,10 @@ def test_window_layout_compiles_full_spec():
     assert layout.action_string() == "up,60%,border-rounded,nowrap,hidden"
 
 
+def test_zero_percent_window_size_is_accepted():
+    assert PreviewLayout(window_size="0%").action_string() == "right,0%,wrap"
+
+
 def test_window_layout_raw_escape_hatch():
     assert PreviewLayout.from_kwargs(window="up:60%").action_string() == "up:60%"
 
