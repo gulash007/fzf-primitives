@@ -17,6 +17,7 @@ Status: implemented 2026-12-03 (slices 1-4). This design supersedes the parked p
 - Switching to a preview restores its last state, which is what makes "activate the last used variant" work.
 - A triggerless `mod.preview(preview)` sets the initial preview; a second triggerless registration is an error.
 - The transient one-off `preview(...)` action remains available as a lower-level action (`ShowInPreview`); it is not a second definition route.
+- The switch compiler's window, label, and stored-output actions are internal and are not exported from `fzf_primitives.actions`; `ShowInPreview` is the only public preview action.
 
 ## API
 

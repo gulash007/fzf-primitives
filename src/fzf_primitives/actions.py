@@ -12,11 +12,6 @@ from .core.FzfPrompt.action_menu import (
     Transform,
 )
 from .core.FzfPrompt.options.actions import BaseAction
-from .core.FzfPrompt.previewer.actions import (
-    ChangePreviewLabel,
-    ChangePreviewWindow,
-    ShowAndStorePreviewOutput,
-)
 from .core.FzfPrompt.server import CommandOutput, FzfPlaceholder, PromptEndingAction, ServerCall, VarOutput
 from .core.mods.on_trigger.presets import ReloadEntries, ShowInPreview
 
@@ -34,9 +29,6 @@ __all__ = [
     "ToggleUpAt",
     "ReloadEntries",
     "ShowInPreview",
-    "ChangePreviewLabel",
-    "ChangePreviewWindow",
-    "ShowAndStorePreviewOutput",
     "BaseAction",
     "PromptEndingAction",
     "ServerCall",

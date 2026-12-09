@@ -1,7 +1,8 @@
-from fzf_primitives.actions import ChangePreviewLabel, ChangePreviewWindow, ShellCommand
+from fzf_primitives.actions import ShellCommand
 from fzf_primitives.core.FzfPrompt.action_menu.binding import Binding
 from fzf_primitives.core.FzfPrompt.action_menu.parametrized_actions import ParametrizedAction
 from fzf_primitives.core.FzfPrompt.action_menu.transform import Transform
+from fzf_primitives.core.FzfPrompt.previewer.actions import ChangePreviewLabel, ChangePreviewWindow
 from fzf_primitives.core.FzfPrompt.server import PromptEndingAction, ServerCall
 
 
