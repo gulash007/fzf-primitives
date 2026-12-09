@@ -107,6 +107,9 @@ class PreviewVariant[T, S]:
         self.preview = preview
         self._patch = patch
         self._cached_state: PreviewState | None = None
+        if not callable(patch):
+            # Apply static patches eagerly so invalid layout values fail at variant creation.
+            self._cached_state = apply_patch(preview.baseline_state, cast(PreviewPatch, patch))
 
     @property
     def name(self) -> str:

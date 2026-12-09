@@ -83,7 +83,7 @@ prompt.mod.on_hotkey("ctrl-6", on_conflict="cycle with").preview(b)
 - Options: `only_when_active=True`, `focus=True`; `auto_apply_first` remains an `.update_preview(...)` option.
 - Gating tests preview identity, not exact state equality; two variants of one preview are the same preview for focus purposes.
 - Switching to a preview installs its last state. In a sequence, a plain preview entry contributes its baseline state — so the sequence can return to it after a variant — while a variant entry contributes the derived state.
-- Window kwargs compile to a complete fzf window spec on every emission; raw `window` strings pass through.
+- Window kwargs compile to a complete fzf window spec on every emission; structured values are validated when a preview or variant is created, while raw `window` strings pass through to fzf unvalidated.
 - `store_output` is per state; Python content always stores, shell content stores only when the flag is set. `get_current_preview()` returns the installed state's output; clip helpers require stored output.
 - Labels default to empty; the name is Python-side identity, the label is text on the preview border.
 
