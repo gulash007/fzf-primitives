@@ -12,8 +12,11 @@ from .values import (
     Info,
     LabelPosition,
     Layout,
+    ListBorder,
     RelativeWindowSize,
     Scheme,
+    SectionBorder,
+    Style,
     Tiebreak,
     WalkerValue,
     WindowPosition,
@@ -207,7 +210,7 @@ class Options:
         return self.add("--no-tty-default")
 
     # GLOBAL STYLE
-    def style(self, preset: str) -> Self:
+    def style(self, preset: Style) -> Self:
         return self.add(f"--style={preset}")
 
     def color(self, color_options: str) -> Self:
@@ -414,7 +417,7 @@ class Options:
     def no_scrollbar(self) -> Self:
         return self.add("--no-scrollbar")
 
-    def list_border(self, border: Border, label: str | None = None) -> Self:
+    def list_border(self, border: ListBorder, label: str | None = None) -> Self:
         args = [f"--list-border={border}"]
         if label:
             args.append(f"--list-label={label}")
@@ -537,7 +540,7 @@ class Options:
     def no_header_first(self) -> Self:
         return self.add("--no-header-first")
 
-    def header_border(self, border: Border, label: str | None = None, position: LabelPosition = "top") -> Self:
+    def header_border(self, border: SectionBorder, label: str | None = None, position: LabelPosition = "top") -> Self:
         args = [f"--header-border={border}"]
         if label:
             args.append(f"--header-label={label}")
@@ -545,7 +548,7 @@ class Options:
                 args.append(f"--header-label-pos={position}")
         return self.add(*args)
 
-    def header_lines_border(self, border: Border) -> Self:
+    def header_lines_border(self, border: SectionBorder) -> Self:
         return self.add(f"--header-lines-border={border}")
 
     def no_header(self) -> Self:
@@ -580,7 +583,7 @@ class Options:
             return self.options[index].split("=", 1)[1]
         return ""
 
-    def footer_border(self, border: Border, label: str | None = None, position: LabelPosition = "bottom") -> Self:
+    def footer_border(self, border: SectionBorder, label: str | None = None, position: LabelPosition = "bottom") -> Self:
         args = [f"--footer-border={border}"]
         if label:
             args.append(f"--footer-label={label}")
