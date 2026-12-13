@@ -99,7 +99,8 @@ prompt.mod.on_hotkey("ctrl-6", on_conflict="cycle with").preview(b)
 
 ## MIGRATION
 
-- Retire `Previewer`, `PreviewMod`, `PreviewMutationArgs`, `PreviewMutator`, `cycle_mutators`, the `main` argument, and "output generator" language.
+- Retire `Previewer`, `PreviewMutationArgs`, `PreviewMutator`, `cycle_mutators`, the `main` argument, and "output generator" language.
+- The new class behind `mod.preview` keeps the `PreviewMod` name but not the old surface: `define`, `select`, and the preset chooser replace `mutate` and `cycle_mutators`.
 - Clean break; update consumers after the library lands. Consumers pin versions, so there is no dual API.
 - The parked refactor is superseded; it may supply small pieces (the full-spec window grammar, the `printf` fix already landed on main) but its start-binding initial-preview approach is rejected.
 

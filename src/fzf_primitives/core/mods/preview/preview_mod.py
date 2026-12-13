@@ -24,8 +24,8 @@ if TYPE_CHECKING:
     from ..Mod import Mod
 
 
-class PreviewBuilder[T, S]:
-    """The `mod.preview` entry point: definitions, the initial preview, and presets."""
+class PreviewMod[T, S]:
+    """The `mod.preview` mod: definitions, initial-preview selection, and the preset chooser."""
 
     def __init__(self, mod: Mod[T, S]) -> None:
         self._mod = mod
@@ -155,34 +155,34 @@ class PreviewPresetChooser[T, S]:
     initial preview; in definition mode it is only returned as a handle.
     """
 
-    def __init__(self, builder: PreviewBuilder[T, S], *, select: bool) -> None:
-        self._builder = builder
+    def __init__(self, preview_mod: PreviewMod[T, S], *, select: bool) -> None:
+        self._preview_mod = preview_mod
         self._select = select
 
     def _finish(self, preview: Preview[T, S]) -> Preview[T, S]:
         if self._select:
-            self._builder.select(preview)
+            self._preview_mod.select(preview)
         return preview
 
     @property
     def basic(self) -> Preview[T, S]:
         """Preset for viewing PromptData state"""
-        return self._finish(self._builder._basic())  # noqa: SLF001
+        return self._finish(self._preview_mod._basic())  # noqa: SLF001
 
     @property
     def fzf_json(self) -> Preview[T, S]:
         """Preset for viewing fzf JSON"""
-        return self._finish(self._builder._fzf_json())  # noqa: SLF001
+        return self._finish(self._preview_mod._fzf_json())  # noqa: SLF001
 
     @property
     def fzf_env_vars(self) -> Preview[T, S]:
         """Preset for viewing fzf env vars"""
-        return self._finish(self._builder._fzf_env_vars())  # noqa: SLF001
+        return self._finish(self._preview_mod._fzf_env_vars())  # noqa: SLF001
 
     @property
     def fzf_placeholders(self) -> Preview[T, S]:
         """Preset for viewing fzf placeholders"""
-        return self._finish(self._builder._fzf_placeholders())  # noqa: SLF001
+        return self._finish(self._preview_mod._fzf_placeholders())  # noqa: SLF001
 
     def file(
         self,
@@ -193,4 +193,4 @@ class PreviewPresetChooser[T, S]:
         **layout_kwargs: Unpack[PreviewLayoutArgs],
     ) -> Preview[T, S]:
         """Preset for viewing files"""
-        return self._finish(self._builder._file(language, theme, plain, converter, **layout_kwargs))  # noqa: SLF001
+        return self._finish(self._preview_mod._file(language, theme, plain, converter, **layout_kwargs))  # noqa: SLF001

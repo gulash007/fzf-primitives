@@ -1,4 +1,4 @@
-from .builder import PreviewBuilder
+from .preview_mod import PreviewMod
 from .presets import FileViewer
 
-__all__ = ["FileViewer", "PreviewBuilder"]
+__all__ = ["FileViewer", "PreviewMod"]
