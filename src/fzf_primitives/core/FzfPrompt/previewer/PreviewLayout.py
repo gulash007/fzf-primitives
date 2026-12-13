@@ -38,8 +38,9 @@ PATCH_FIELDS = LAYOUT_FIELDS | {"content", "label", "store_output", "window"}
 class PreviewLayout:
     """Full fzf preview window spec. Unset fields are omitted; fzf resets omitted fields to the baseline.
 
-    Structured fields are validated when the layout is constructed. A raw ``window`` string
-    overrides every structured field and is passed to fzf unvalidated.
+    Structured fields are validated when the layout is constructed. A raw ``window`` string is an
+    exclusive alternative to structured fields and is passed to fzf unvalidated; a structured patch
+    replaces the raw spec.
     """
 
     window_position: WindowPosition | None = "right"
@@ -139,19 +140,22 @@ class PreviewLayout:
             raise TypeError(f"Unknown preview layout option(s): {', '.join(sorted(unknown))}")
         values: dict = dict(kwargs)
         if window is not None:
+            if set(kwargs) & LAYOUT_FIELDS:
+                raise TypeError("window cannot be combined with structured layout options")
             values["raw"] = window
         return cls(**values)
 
     def patched(self, patch: dict) -> PreviewLayout:
-        values: dict = {}
-        for key, value in patch.items():
-            if key == "window":
-                values["raw"] = value
-            elif key in LAYOUT_FIELDS:
-                values[key] = value
-            else:
-                raise TypeError(f"Unknown preview layout option: {key}")
-        return replace(self, **values)
+        unknown = set(patch) - LAYOUT_FIELDS - {"window"}
+        if unknown:
+            raise TypeError(f"Unknown preview layout option: {', '.join(sorted(unknown))}")
+        if "window" in patch:
+            if len(patch) > 1:
+                raise TypeError("window cannot be combined with structured layout options")
+            return replace(self, raw=patch["window"])
+        if not patch:
+            return self
+        return replace(self, raw=None, **patch)
 
     def action_string(self) -> str:
         if self.raw is not None:

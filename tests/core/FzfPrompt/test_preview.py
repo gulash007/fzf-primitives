@@ -220,6 +220,47 @@ def test_window_layout_raw_escape_hatch():
     assert PreviewLayout.from_kwargs(window="up:60%").action_string() == "up:60%"
 
 
+def test_raw_window_cannot_be_combined_with_structured_layout():
+    with pytest.raises(TypeError, match="window"):
+        PreviewLayout.from_kwargs(window="up:60%", window_position="up")
+
+    with pytest.raises(TypeError, match="window"):
+        Preview("mixed", content="x", window="up:60%", border="rounded")
+
+
+def test_raw_window_patch_cannot_be_combined_with_layout_fields():
+    layout = PreviewLayout(window_position="up")
+    with pytest.raises(TypeError, match="window"):
+        layout.patched({"window": "down:60%", "window_position": "down"})
+
+
+def test_structured_patch_replaces_raw_window():
+    layout = PreviewLayout.from_kwargs(window="up:60%")
+    assert layout.patched({"window_position": "down"}).action_string() == "down,50%,wrap"
+
+
+def test_raw_patch_replaces_structured_window():
+    layout = PreviewLayout(window_position="up")
+    assert layout.patched({"window": "down:60%"}).action_string() == "down:60%"
+
+
+def test_non_layout_patch_preserves_raw_window():
+    layout = PreviewLayout.from_kwargs(window="up:60%")
+    assert layout.patched({}).raw == "up:60%"
+
+
+def test_variant_cannot_mix_raw_window_with_layout_fields():
+    preview = Preview("base", content="x")
+    with pytest.raises(TypeError, match="window"):
+        preview.variant(window="up:60%", window_position="up")
+
+
+def test_variant_structured_patch_replaces_raw_window():
+    preview = Preview("base", content="x", window="up:60%")
+    variant = preview.variant(window_position="down")
+    assert variant.state(None).layout.action_string() == "down,50%,wrap"
+
+
 def test_invalid_border_fails_at_preview_definition():
     with pytest.raises(ValueError, match="border"):
         Preview("bad border", content="x", border="bogus")
