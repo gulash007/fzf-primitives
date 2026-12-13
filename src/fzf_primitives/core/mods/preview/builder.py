@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable, Unpack
+from typing import TYPE_CHECKING, Callable, Unpack, overload
 
 from ...FzfPrompt import PromptData
 from ...FzfPrompt.previewer.Preview import (
@@ -31,6 +31,10 @@ class PreviewBuilder[T, S]:
         self._mod = mod
         self._initial: Preview[T, S] | PreviewVariant[T, S] | None = None
 
+    @overload
+    def define(self) -> PreviewPresetChooser[T, S]: ...
+
+    @overload
     def define(
         self,
         name: str,
@@ -40,7 +44,23 @@ class PreviewBuilder[T, S]:
         label: str = "",
         store_output: bool = False,
         **layout_kwargs: Unpack[PreviewLayoutArgs],
-    ) -> Preview[T, S]:
+    ) -> Preview[T, S]: ...
+
+    def define(
+        self,
+        name: str | None = None,
+        *,
+        content: str | PreviewFunction[T, S] = "",
+        window: str | None = None,
+        label: str = "",
+        store_output: bool = False,
+        **layout_kwargs: Unpack[PreviewLayoutArgs],
+    ) -> Preview[T, S] | PreviewPresetChooser[T, S]:
+        """Define a preview; with no name, return the preset chooser in definition mode."""
+        if name is None:
+            if content or window is not None or label or store_output or layout_kwargs:
+                raise TypeError("Preview definition options require a preview name")
+            return PreviewPresetChooser(self, select=False)
         return Preview(
             name,
             content=content,
@@ -50,60 +70,71 @@ class PreviewBuilder[T, S]:
             **layout_kwargs,
         )
 
+    @overload
+    def __call__(self) -> PreviewPresetChooser[T, S]: ...
+
+    @overload
     def __call__(
         self,
-        preview: Preview[T, S] | PreviewVariant[T, S] | str,
-        **definition: Unpack[PreviewDefinitionArgs],
-    ) -> Preview[T, S] | PreviewVariant[T, S]:
-        """Set the initial preview; a name defines it first, so the common case is one call."""
-        if isinstance(preview, str):
-            preview = self.define(preview, **definition)
-        elif definition:
-            raise TypeError("Preview definition options can only be passed together with a preview name")
+        name: str,
+        *,
+        content: str | PreviewFunction[T, S] = "",
+        window: str | None = None,
+        label: str = "",
+        store_output: bool = False,
+        **layout_kwargs: Unpack[PreviewLayoutArgs],
+    ) -> Preview[T, S]: ...
 
+    def __call__(
+        self,
+        name: str | None = None,
+        **definition: Unpack[PreviewDefinitionArgs],
+    ) -> Preview[T, S] | PreviewPresetChooser[T, S]:
+        """Define and select the initial preview from a name; with no argument, return the preset chooser."""
+        if name is None:
+            if definition:
+                raise TypeError("Preview definition options require a preview name")
+            return PreviewPresetChooser(self, select=True)
+        if not isinstance(name, str):
+            raise TypeError(
+                "Use mod.preview.select(preview) to make an existing preview handle the initial preview"
+            )
+        preview = self.define(name, **definition)
+        self.select(preview)
+        return preview
+
+    def select(self, preview: Preview[T, S] | PreviewVariant[T, S]) -> Preview[T, S] | PreviewVariant[T, S]:
+        """Select an existing preview or variant as the initial preview; a second selection is an error."""
         if self._initial is not None:
             raise ValueError("The initial preview is already set; a second triggerless preview is not allowed")
         self._initial = preview
         self._mod.add(lambda prompt_data: prompt_data.previewer.set_initial(preview))
         return preview
 
-    def _use_if_initial(self, preview: Preview[T, S], initial: bool) -> Preview[T, S]:
-        if initial:
-            self(preview)
-        return preview
-
-    # presets
-    def basic(self, *, initial: bool = False) -> Preview[T, S]:
+    # presets are defined here and exposed through PreviewPresetChooser
+    def _basic(self) -> Preview[T, S]:
         """Preset for viewing PromptData state"""
-        return self._use_if_initial(
-            self.define("Basic", content=preview_basic, label="PromptData state"), initial
-        )
+        return self.define("Basic", content=preview_basic, label="PromptData state")
 
-    def fzf_json(self, *, initial: bool = False) -> Preview[T, S]:
+    def _fzf_json(self) -> Preview[T, S]:
         """Preset for viewing fzf JSON"""
         self._mod.add(lambda prompt_data: prompt_data.options.listen())
-        return self._use_if_initial(self.define("fzf json", content=get_fzf_json, label="fzf JSON"), initial)
+        return self.define("fzf json", content=get_fzf_json, label="fzf JSON")
 
-    def fzf_env_vars(self, *, initial: bool = False) -> Preview[T, S]:
+    def _fzf_env_vars(self) -> Preview[T, S]:
         """Preset for viewing fzf env vars"""
-        return self._use_if_initial(
-            self.define("fzf env vars", content=get_fzf_env_vars, label="fzf env vars"), initial
-        )
+        return self.define("fzf env vars", content=get_fzf_env_vars, label="fzf env vars")
 
-    def fzf_placeholders(self, *, initial: bool = False) -> Preview[T, S]:
+    def _fzf_placeholders(self) -> Preview[T, S]:
         """Preset for viewing fzf placeholders"""
-        return self._use_if_initial(
-            self.define("fzf placeholders", content=get_fzf_placeholders, label="fzf placeholders"), initial
-        )
+        return self.define("fzf placeholders", content=get_fzf_placeholders, label="fzf placeholders")
 
-    def file(
+    def _file(
         self,
         language: str | None = None,
         theme: CodeTheme = "dracula",
         plain: bool = True,
         converter: Callable[[T], str | Path] | None = None,
-        *,
-        initial: bool = False,
         **layout_kwargs: Unpack[PreviewLayoutArgs],
     ) -> Preview[T, S]:
         """Preset for viewing files"""
@@ -114,6 +145,52 @@ class PreviewBuilder[T, S]:
                 return "No file selected"
             return FileViewer(language, theme, plain=plain).view(*files, width=int(FZF_PREVIEW_COLUMNS))
 
-        return self._use_if_initial(
-            self.define("View File", content=view_file, label="View file", **layout_kwargs), initial
-        )
+        return self.define("View File", content=view_file, label="View file", **layout_kwargs)
+
+
+class PreviewPresetChooser[T, S]:
+    """Preset chooser returned by `mod.preview()` or `mod.preview.define()`.
+
+    Choosing a preset defines it. In selection mode the chosen preview also becomes the
+    initial preview; in definition mode it is only returned as a handle.
+    """
+
+    def __init__(self, builder: PreviewBuilder[T, S], *, select: bool) -> None:
+        self._builder = builder
+        self._select = select
+
+    def _finish(self, preview: Preview[T, S]) -> Preview[T, S]:
+        if self._select:
+            self._builder.select(preview)
+        return preview
+
+    @property
+    def basic(self) -> Preview[T, S]:
+        """Preset for viewing PromptData state"""
+        return self._finish(self._builder._basic())  # noqa: SLF001
+
+    @property
+    def fzf_json(self) -> Preview[T, S]:
+        """Preset for viewing fzf JSON"""
+        return self._finish(self._builder._fzf_json())  # noqa: SLF001
+
+    @property
+    def fzf_env_vars(self) -> Preview[T, S]:
+        """Preset for viewing fzf env vars"""
+        return self._finish(self._builder._fzf_env_vars())  # noqa: SLF001
+
+    @property
+    def fzf_placeholders(self) -> Preview[T, S]:
+        """Preset for viewing fzf placeholders"""
+        return self._finish(self._builder._fzf_placeholders())  # noqa: SLF001
+
+    def file(
+        self,
+        language: str | None = None,
+        theme: CodeTheme = "dracula",
+        plain: bool = True,
+        converter: Callable[[T], str | Path] | None = None,
+        **layout_kwargs: Unpack[PreviewLayoutArgs],
+    ) -> Preview[T, S]:
+        """Preset for viewing files"""
+        return self._finish(self._builder._file(language, theme, plain, converter, **layout_kwargs))  # noqa: SLF001

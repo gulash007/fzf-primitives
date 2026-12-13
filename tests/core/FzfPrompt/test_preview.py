@@ -29,7 +29,7 @@ class record_preview_name:
 def test_initial_preview_with_python_content():
     prompt = Prompt(obj=[])
     preview = prompt.mod.preview.define("Check success", content=record_preview_name("Check success"))
-    prompt.mod.preview(preview)
+    prompt.mod.preview.select(preview)
     prompt.mod.automate(Config.default_accept_hotkey)
     prompt.run()
 
@@ -50,7 +50,7 @@ def test_one_call_initial_preview():
 def test_one_call_triggered_preview():
     prompt = Prompt(obj=[])
     first = prompt.mod.preview.define("first", content=record_preview_name("first"))
-    prompt.mod.preview(first)
+    prompt.mod.preview.select(first)
     prompt.mod.on_hotkey("ctrl-x").preview("second", content=record_preview_name("second"))
 
     prompt.mod.automate("ctrl-x")
@@ -63,11 +63,32 @@ def test_one_call_triggered_preview():
 @logging_setup.attach
 def test_preset_can_be_initial():
     prompt = Prompt([1, 2, 3], obj="")
-    prompt.mod.preview.basic(initial=True)
+    prompt.mod.preview().basic
     prompt.mod.automate(Config.default_accept_hotkey)
     prompt.run()
 
     assert '"query":' in prompt.current_preview
+
+
+def test_preview_preset_chooser_selects_initial():
+    prompt = Prompt()
+    preview = prompt.mod.preview().basic
+    assert prompt.mod.preview._initial is preview  # noqa: SLF001
+
+
+def test_define_preset_chooser_does_not_select_initial():
+    prompt = Prompt()
+    preview = prompt.mod.preview.define().basic
+    assert preview.name == "Basic"
+    assert prompt.mod.preview._initial is None  # noqa: SLF001
+
+
+def test_preview_chooser_rejects_definition_options_without_a_name():
+    prompt = Prompt()
+    with pytest.raises(TypeError):
+        prompt.mod.preview(content="x")
+    with pytest.raises(TypeError):
+        prompt.mod.preview.define(content="x")
 
 
 @logging_setup.attach
@@ -81,7 +102,7 @@ def test_preview_with_preview_function_that_has_command_output():
         return command_output
 
     preview = prompt.mod.preview.define("first", content=preview_function_with_command_output)
-    prompt.mod.preview(preview)
+    prompt.mod.preview.select(preview)
     prompt.mod.automate(Config.default_accept_hotkey)
     prompt.run()
     assert prompt.current_preview == "hello"
@@ -91,7 +112,7 @@ def test_preview_with_preview_function_that_has_command_output():
 def test_storing_shell_preview_output():
     prompt = Prompt(obj="")
     preview = prompt.mod.preview.define("first", content="printf 'hello'", store_output=True)
-    prompt.mod.preview(preview)
+    prompt.mod.preview.select(preview)
     prompt.mod.automate(Config.default_accept_hotkey)
     prompt.run()
     assert prompt.current_preview == "hello"
@@ -101,7 +122,7 @@ def test_storing_shell_preview_output():
 def test_python_preview_output_preserves_multiline_text():
     prompt = Prompt(obj="")
     preview = prompt.mod.preview.define("first", content=lambda pd: "hello\nworld")
-    prompt.mod.preview(preview)
+    prompt.mod.preview.select(preview)
     prompt.mod.automate(Config.default_accept_hotkey)
     prompt.run()
     assert prompt.current_preview == "hello\nworld"
@@ -111,7 +132,7 @@ def test_python_preview_output_preserves_multiline_text():
 def test_shell_preview_output_is_not_stored_by_default():
     prompt = Prompt(obj="")
     preview = prompt.mod.preview.define("first", content="printf 'hello'")
-    prompt.mod.preview(preview)
+    prompt.mod.preview.select(preview)
     prompt.mod.automate(Config.default_accept_hotkey)
     prompt.run()
     with pytest.raises(RuntimeError):
@@ -123,7 +144,7 @@ def test_switch_preview():
     prompt = Prompt(obj=[])
     first = prompt.mod.preview.define("first", content=record_preview_name("first"))
     second = prompt.mod.preview.define("second", content=record_preview_name("second"))
-    prompt.mod.preview(first)
+    prompt.mod.preview.select(first)
     prompt.mod.on_hotkey("ctrl-x").preview(second)
 
     prompt.mod.automate("ctrl-x")
@@ -141,7 +162,7 @@ def test_sequence_focuses_stored_state_then_advances():
         "second", content=record_preview_name("second"), window_size="10%", window_position="up"
     )
     third = prompt.mod.preview.define("third", content=record_preview_name("third"))
-    prompt.mod.preview(first)
+    prompt.mod.preview.select(first)
     prompt.mod.on_hotkey("ctrl-y").cycle_previews([first, second])
     prompt.mod.on_hotkey("ctrl-x").preview(third)
 
@@ -167,7 +188,7 @@ def test_update_preview():
             {"content": record_preview_name("second")},
         ]
     )
-    prompt.mod.preview(base)
+    prompt.mod.preview.select(base)
     prompt.mod.on_hotkey("ctrl-y").update_preview(base, lambda pd: next(patches))
     prompt.mod.on_hotkey("ctrl-x").preview(third)
 
@@ -186,7 +207,7 @@ def test_conflict_cycling_between_previews():
     prompt = Prompt(obj=[])
     first = prompt.mod.preview.define("first", content=record_preview_name("first"))
     second = prompt.mod.preview.define("second", content=record_preview_name("second"))
-    prompt.mod.preview(first)
+    prompt.mod.preview.select(first)
     prompt.mod.on_hotkey("ctrl-x", on_conflict="cycle with").preview(second)
     prompt.mod.on_hotkey("ctrl-x", on_conflict="cycle with").preview(first)
 
@@ -202,9 +223,26 @@ def test_second_initial_preview_is_rejected():
     prompt = Prompt()
     first = prompt.mod.preview.define("first")
     second = prompt.mod.preview.define("second")
-    prompt.mod.preview(first)
+    prompt.mod.preview.select(first)
     with pytest.raises(ValueError):
-        prompt.mod.preview(second)
+        prompt.mod.preview.select(second)
+
+
+def test_select_existing_variant_as_initial():
+    prompt = Prompt()
+    base = prompt.mod.preview.define("base", content="x")
+    side = base.variant(label="side", window_position="right")
+
+    assert prompt.mod.preview.select(side) is side
+    assert prompt.mod.preview._initial is side  # noqa: SLF001
+
+
+def test_call_rejects_existing_handles():
+    prompt = Prompt()
+    preview = prompt.mod.preview.define("first")
+
+    with pytest.raises(TypeError, match="select"):
+        prompt.mod.preview(preview)  # type: ignore[call-overload]
 
 
 def test_window_layout_compiles_full_spec():
@@ -424,8 +462,7 @@ def test_update_applies_only_when_active_and_focuses_last_state():
 @logging_setup.attach
 def get_file_preview_prompt():
     prompt = Prompt([__file__], obj=[])
-    preview = prompt.mod.preview.file()
-    prompt.mod.preview(preview)
+    prompt.mod.preview().file()
     prompt.mod.on_event().LOAD.run_function(
         "record preview width", lambda pd, FZF_PREVIEW_COLUMNS: pd.obj.append(int(FZF_PREVIEW_COLUMNS))
     )

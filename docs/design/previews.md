@@ -15,7 +15,8 @@ Status: implemented 2026-12-03 (slices 1-4). This design supersedes the parked p
 - A **preview** is the identity and baseline; a **preview state** is a complete settings value; a **variant** is a state derived by a **patch**; a **preview sequence** is an ordered set of states advanced by a trigger.
 - The initial current preview is seeded with `--preview*` flags, so it participates in `--height` auto-fit and preview activation ordering.
 - Switching to a preview restores its last state, which is what makes "activate the last used variant" work.
-- A triggerless `mod.preview(preview)` sets the initial preview; a second triggerless registration is an error.
+- `mod.preview("name", ...)` defines and selects the initial preview in one call, and `mod.preview.select(preview)` selects an existing handle or variant; a second selection is an error.
+- `mod.preview()` returns a preset chooser that defines and selects; `mod.preview.define()` returns the same chooser in definition-only mode. Presets are reachable only through the chooser.
 - The transient one-off `preview(...)` action remains available as a lower-level action (`ShowInPreview`); it is not a second definition route.
 - The switch compiler's window, label, and stored-output actions are internal and are not exported from `fzf_primitives.actions`; `ShowInPreview` is the only public preview action.
 
@@ -31,7 +32,7 @@ prompt.mod.preview(
     window_size="60%",
 )
 prompt.mod.on_hotkey("ctrl-x").preview("side", content=lambda pd: render_side(pd.current))
-prompt.mod.preview.basic(initial=True)  # presets accept initial=True
+prompt.mod.preview().basic  # an empty call picks a preset and uses it
 ```
 
 Reusable definitions use handles:
@@ -51,10 +52,18 @@ side = base.variant(label="side", window_position="right", window_size="50%")
 # window="up:60%,border-rounded,wrap"
 ```
 
+Presets are chosen through `mod.preview()` (define and select) or `mod.preview.define()` (define only):
+
+```python
+prompt.mod.preview().basic                    # define and select
+prompt.mod.preview().file(language="python")  # define and select with preset options
+prompt.mod.on_hotkey("ctrl-y").preview(prompt.mod.preview.define().file())
+```
+
 Initial and switching:
 
 ```python
-prompt.mod.preview(base)                          # initial current preview
+prompt.mod.preview.select(base)                   # initial current preview
 prompt.mod.on_hotkey("ctrl-x").preview(side)      # switch on a trigger
 ```
 

@@ -64,7 +64,7 @@ def prompt_builder():
     prompt.mod.on_hotkey().CTRL_ALT_N.run_function("wait", lambda pd: input("Press Enter to continue..."))
     prompt.mod.on_hotkey().CTRL_L.view_logs_in_terminal(logging_setup.path)
     # prompt.mod.on_hotkey().CTRL_X.run_function("wait", bad_server_call_function) # uncomment to reveal error
-    prompt.mod.on_hotkey("ctrl-y").preview(prompt.mod.preview.fzf_json())
+    prompt.mod.on_hotkey("ctrl-y").preview(prompt.mod.preview.define().fzf_json)
     mutation_dict = {
         "is hello": [False, True],
         "has world": [True, False],

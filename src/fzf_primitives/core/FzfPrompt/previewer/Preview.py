@@ -41,7 +41,7 @@ class PreviewPatch(PreviewLayoutArgs, total=False):
 
 class PreviewDefinitionArgs(PreviewLayoutArgs, total=False):
     content: str | Callable[..., str]
-    window: str
+    window: str | None
     label: str
     store_output: bool
 

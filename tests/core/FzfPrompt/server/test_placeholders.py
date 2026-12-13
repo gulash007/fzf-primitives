@@ -34,7 +34,7 @@ def test_command_output():
 def test_var_output(fn, expected):
     prompt = Prompt([1, 2, 3], obj=[])
     prompt.mod.options.multi()
-    prompt.mod.preview(prompt.mod.preview.define("set var output", content=fn))
+    prompt.mod.preview.select(prompt.mod.preview.define("set var output", content=fn))
     prompt.mod.on_hotkey().CTRL_Q.accept()
     prompt.mod.automate_actions("up")
     prompt.mod.automate_actions("down")
@@ -67,9 +67,9 @@ def test_fzf_placeholders():
 def get_placeholder_prompt():
     prompt = Prompt([1, 2, 3])
     mod = prompt.mod
-    mod.preview(mod.preview.fzf_env_vars())
-    mod.on_hotkey("ctrl-n", on_conflict="cycle with").preview(mod.preview.fzf_placeholders())
-    mod.on_hotkey("ctrl-n", on_conflict="cycle with").preview(mod.preview.fzf_env_vars())
+    mod.preview().fzf_env_vars
+    mod.on_hotkey("ctrl-n", on_conflict="cycle with").preview(mod.preview.define().fzf_placeholders)
+    mod.on_hotkey("ctrl-n", on_conflict="cycle with").preview(mod.preview.define().fzf_env_vars)
 
     return prompt
 

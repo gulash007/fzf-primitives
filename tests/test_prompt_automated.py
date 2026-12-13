@@ -80,7 +80,7 @@ def prompt_builder():
     prompt.mod.on_hotkey().TAB.run("select next", "down", "select")
     prompt.mod.on_hotkey().CTRL_Q.quit()
     basic_preview = prompt.mod.preview.define("basic", content=show_and_record_preview(preview_basic))
-    prompt.mod.preview(basic_preview)
+    prompt.mod.preview.select(basic_preview)
     prompt.mod.on_hotkey("ctrl-y").preview(
         prompt.mod.preview.define("fzf json", content=show_and_record_preview(get_fzf_json))
     )
