@@ -60,7 +60,7 @@ class PreviewMod[T, S]:
         if name is None:
             if content or window is not None or label or store_output or layout_kwargs:
                 raise TypeError("Preview definition options require a preview name")
-            return PreviewPresetChooser(self, select=False)
+            return PreviewPresetChooser(self, self._mod, select=False)
         return Preview(
             name,
             content=content,
@@ -94,7 +94,7 @@ class PreviewMod[T, S]:
         if name is None:
             if definition:
                 raise TypeError("Preview definition options require a preview name")
-            return PreviewPresetChooser(self, select=True)
+            return PreviewPresetChooser(self, self._mod, select=True)
         if not isinstance(name, str):
             raise TypeError(
                 "Use mod.preview.select(preview) to make an existing preview handle the initial preview"
@@ -111,25 +111,54 @@ class PreviewMod[T, S]:
         self._mod.add(lambda prompt_data: prompt_data.previewer.set_initial(preview))
         return preview
 
-    # presets are defined here and exposed through PreviewPresetChooser
-    def _basic(self) -> Preview[T, S]:
-        """Preset for viewing PromptData state"""
-        return self.define("Basic", content=preview_basic, label="PromptData state")
 
-    def _fzf_json(self) -> Preview[T, S]:
+class PreviewPresetChooser[T, S]:
+    """Preset chooser returned by `mod.preview()` or `mod.preview.define()`.
+
+    Choosing a preset defines it. In selection mode the chosen preview also becomes the
+    initial preview; in definition mode it is only returned as a handle.
+    """
+
+    def __init__(self, preview_mod: PreviewMod[T, S], mod: Mod[T, S], *, select: bool) -> None:
+        self._preview_mod = preview_mod
+        self._mod = mod
+        self._select = select
+
+    def _finish(self, preview: Preview[T, S]) -> Preview[T, S]:
+        if self._select:
+            self._preview_mod.select(preview)
+        return preview
+
+    @property
+    def basic(self) -> Preview[T, S]:
+        """Preset for viewing PromptData state"""
+        return self._finish(
+            self._preview_mod.define("Basic", content=preview_basic, label="PromptData state")
+        )
+
+    @property
+    def fzf_json(self) -> Preview[T, S]:
         """Preset for viewing fzf JSON"""
         self._mod.add(lambda prompt_data: prompt_data.options.listen())
-        return self.define("fzf json", content=get_fzf_json, label="fzf JSON")
+        return self._finish(self._preview_mod.define("fzf json", content=get_fzf_json, label="fzf JSON"))
 
-    def _fzf_env_vars(self) -> Preview[T, S]:
+    @property
+    def fzf_env_vars(self) -> Preview[T, S]:
         """Preset for viewing fzf env vars"""
-        return self.define("fzf env vars", content=get_fzf_env_vars, label="fzf env vars")
+        return self._finish(
+            self._preview_mod.define("fzf env vars", content=get_fzf_env_vars, label="fzf env vars")
+        )
 
-    def _fzf_placeholders(self) -> Preview[T, S]:
+    @property
+    def fzf_placeholders(self) -> Preview[T, S]:
         """Preset for viewing fzf placeholders"""
-        return self.define("fzf placeholders", content=get_fzf_placeholders, label="fzf placeholders")
+        return self._finish(
+            self._preview_mod.define(
+                "fzf placeholders", content=get_fzf_placeholders, label="fzf placeholders"
+            )
+        )
 
-    def _file(
+    def file(
         self,
         language: str | None = None,
         theme: CodeTheme = "dracula",
@@ -145,52 +174,6 @@ class PreviewMod[T, S]:
                 return "No file selected"
             return FileViewer(language, theme, plain=plain).view(*files, width=int(FZF_PREVIEW_COLUMNS))
 
-        return self.define("View File", content=view_file, label="View file", **layout_kwargs)
-
-
-class PreviewPresetChooser[T, S]:
-    """Preset chooser returned by `mod.preview()` or `mod.preview.define()`.
-
-    Choosing a preset defines it. In selection mode the chosen preview also becomes the
-    initial preview; in definition mode it is only returned as a handle.
-    """
-
-    def __init__(self, preview_mod: PreviewMod[T, S], *, select: bool) -> None:
-        self._preview_mod = preview_mod
-        self._select = select
-
-    def _finish(self, preview: Preview[T, S]) -> Preview[T, S]:
-        if self._select:
-            self._preview_mod.select(preview)
-        return preview
-
-    @property
-    def basic(self) -> Preview[T, S]:
-        """Preset for viewing PromptData state"""
-        return self._finish(self._preview_mod._basic())  # noqa: SLF001
-
-    @property
-    def fzf_json(self) -> Preview[T, S]:
-        """Preset for viewing fzf JSON"""
-        return self._finish(self._preview_mod._fzf_json())  # noqa: SLF001
-
-    @property
-    def fzf_env_vars(self) -> Preview[T, S]:
-        """Preset for viewing fzf env vars"""
-        return self._finish(self._preview_mod._fzf_env_vars())  # noqa: SLF001
-
-    @property
-    def fzf_placeholders(self) -> Preview[T, S]:
-        """Preset for viewing fzf placeholders"""
-        return self._finish(self._preview_mod._fzf_placeholders())  # noqa: SLF001
-
-    def file(
-        self,
-        language: str | None = None,
-        theme: CodeTheme = "dracula",
-        plain: bool = True,
-        converter: Callable[[T], str | Path] | None = None,
-        **layout_kwargs: Unpack[PreviewLayoutArgs],
-    ) -> Preview[T, S]:
-        """Preset for viewing files"""
-        return self._finish(self._preview_mod._file(language, theme, plain, converter, **layout_kwargs))  # noqa: SLF001
+        return self._finish(
+            self._preview_mod.define("View File", content=view_file, label="View file", **layout_kwargs)
+        )
